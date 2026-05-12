@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DonAlimento | Sistema de Gestión</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary:   #1a56db;
+            --primary-d: #1343b0;
+            --accent:    #0e9f6e;
+            --accent-d:  #057a55;
+            --bg:        #f3f4f6;
+            --sidebar:   #111827;
+            --sidebar-w: 240px;
+            --card:      #ffffff;
+            --border:    #e5e7eb;
+            --text:      #111827;
+            --text-2:    #6b7280;
+            --danger:    #ef4444;
+            --warning:   #f59e0b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--sidebar);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0;
+            height: 100vh;
+            z-index: 200;
+            padding: 24px 0;
+        }
+        .sidebar-logo {
+            padding: 0 20px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 16px;
+        }
+        .sidebar-logo h2 {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .sidebar-logo span { color: var(--accent); }
+        .sidebar-logo p { color: #9ca3af; font-size: 11px; margin-top: 3px; }
+        .nav-section { padding: 0 12px; margin-bottom: 8px; }
+        .nav-label { color: #6b7280; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; padding: 0 8px; margin-bottom: 6px; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            color: #d1d5db;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: all 0.15s;
+            margin-bottom: 2px;
+        }
+        .nav-item i { width: 16px; text-align: center; font-size: 13px; color: #9ca3af; }
+        .nav-item:hover { background: rgba(255,255,255,0.07); color: white; }
+        .nav-item:hover i { color: var(--accent); }
+        .nav-item.active { background: var(--primary); color: white; }
+        .nav-item.active i { color: white; }
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar-footer p { color: #6b7280; font-size: 11px; }
+
+        /* ── MAIN ── */
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .topbar-title { font-size: 15px; font-weight: 600; color: var(--text); }
+        .topbar-title span { color: var(--text-2); font-weight: 400; }
+        .topbar-stats { display: flex; gap: 20px; align-items: center; }
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .stat-pill i { color: var(--primary); font-size: 11px; }
+
+        /* ── CONTENT ── */
+        .content { padding: 32px; flex: 1; }
+
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #1343b0 100%);
+            border-radius: 16px;
+            padding: 40px 48px;
+            color: white;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            right: -40px; top: -40px;
+            width: 220px; height: 220px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            right: 60px; bottom: -60px;
+            width: 160px; height: 160px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 50%;
+        }
+        .hero-text h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+        .hero-text p { font-size: 14px; opacity: 0.85; max-width: 480px; line-height: 1.6; }
+        .hero-text p span { font-weight: 600; opacity: 1; }
+        .hero-badge {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+
+        /* ── SECTION TITLE ── */
+        .section-header { margin-bottom: 20px; }
+        .section-header h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+        .section-header p { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+
+        /* ── SERVICE CARDS ── */
+        .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+        .service-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.2s;
+            display: block;
+        }
+        .service-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 20px rgba(26,86,219,0.1);
+            transform: translateY(-2px);
+            color: var(--text);
+        }
+        .service-icon {
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            margin-bottom: 16px;
+        }
+        .service-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+        .service-card p { font-size: 12.5px; color: var(--text-2); line-height: 1.5; margin-bottom: 16px; }
+        .service-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .service-btn i { font-size: 10px; }
+
+        /* ── STATS ROW ── */
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+        }
+        .stat-card .label { font-size: 12px; color: var(--text-2); font-weight: 500; margin-bottom: 8px; }
+        .stat-card .value { font-size: 28px; font-weight: 800; color: var(--text); }
+        .stat-card .sub { font-size: 11px; color: var(--text-2); margin-top: 4px; }
+        .stat-card .icon-wrap {
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+            float: right;
+            margin-top: -4px;
+        }
+
+        /* ── MISIÓN / VALORES ── */
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 32px; }
+        .info-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .info-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .info-card p { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+
+        /* ── RESEÑAS ── */
+        .reviews-section { margin-bottom: 32px; }
+        .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+        .review-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .review-stars { color: var(--warning); font-size: 14px; margin-bottom: 10px; }
+        .review-text { font-size: 13px; color: var(--text-2); line-height: 1.6; margin-bottom: 14px; font-style: italic; }
+        .review-author { display: flex; align-items: center; gap: 10px; }
+        .review-avatar {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700;
+            flex-shrink: 0;
+        }
+        .review-author b { font-size: 13px; display: block; }
+        .review-author span { font-size: 11px; color: var(--text-2); }
+        .review-response {
+            background: #f0fdf4;
+            border-left: 3px solid var(--accent);
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-size: 12px;
+            color: #065f46;
+        }
+
+        /* ── FORM RESEÑA ── */
+        .review-form-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+        .review-form-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 20px; color: var(--text); }
+        .form-label { font-size: 12.5px; font-weight: 600; color: var(--text); margin-bottom: 6px; display: block; }
+        .form-input {
+            width: 100%;
+            padding: 9px 13px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13.5px;
+            color: var(--text);
+            background: white;
+            transition: border 0.15s;
+            margin-bottom: 14px;
+        }
+        .form-input:focus { outline: none; border-color: var(--primary); }
+        .form-textarea { resize: vertical; min-height: 90px; }
+        .star-selector { display: flex; gap: 4px; margin-bottom: 14px; flex-direction: row-reverse; justify-content: flex-end; }
+        .star-selector input { display: none; }
+        .star-selector label { font-size: 26px; color: #d1d5db; cursor: pointer; transition: 0.15s; }
+        .star-selector input:checked ~ label,
+        .star-selector label:hover,
+        .star-selector label:hover ~ label { color: var(--warning); }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn-primary:hover { background: var(--primary-d); }
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+        .btn-accent:hover { background: var(--accent-d); }
+
+        /* ── PROMEDIO ── */
+        .rating-summary {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+        }
+        .rating-big { font-size: 48px; font-weight: 800; color: var(--text); line-height: 1; }
+        .rating-stars-big { color: var(--warning); font-size: 20px; }
+        .rating-count { font-size: 13px; color: var(--text-2); margin-top: 4px; }
+
+        /* ── ADMIN PANEL ── */
+        #adminPanel { display: none; }
+        .admin-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+        .admin-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .admin-card:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(26,86,219,0.1); color: var(--text); }
+        .admin-card i { font-size: 22px; color: var(--primary); margin-bottom: 10px; display: block; }
+        .admin-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+        .admin-card p { font-size: 11.5px; color: var(--text-2); }
+
+        /* ── FOOTER ── */
+        .footer { background: white; border-top: 1px solid var(--border); padding: 16px 32px; text-align: center; font-size: 12px; color: var(--text-2); }
+
+        /* ── DIVIDER ── */
+        .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+        /* ── WHATSAPP ── */
+        .wa-btn {
+            position: fixed; bottom: 24px; right: 24px;
+            background: #25d366; color: white;
+            border-radius: 50%; width: 52px; height: 52px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; text-decoration: none;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            z-index: 999; transition: transform 0.2s;
+        }
+        .wa-btn:hover { transform: scale(1.08); color: white; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; }
+            .services-grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .reviews-grid { grid-template-columns: 1fr; }
+            .admin-grid { grid-template-columns: repeat(2, 1fr); }
+            .info-grid { grid-template-columns: 1fr; }
+            .hero { padding: 28px; }
+            .content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <h2>Don<span>Alimento</span></h2>
+        <p>Sistema de Gestión Solidaria</p>
+    </div>
+
+    <div class="nav-section">
+        <div class="nav-label">Público</div>
+        <a href="#servicios" class="nav-item active">
+            <i class="fas fa-home"></i> Inicio
+        </a>
+        <a href="publico_donar.html" class="nav-item">
+            <i class="fas fa-box-open"></i> Hacer Donación
+        </a>
+        <a href="pedir_apoyo.html" class="nav-item">
+            <i class="fas fa-hand-holding-heart"></i> Solicitar Apoyo
+        </a>
+        <a href="rastreo.html" class="nav-item">
+            <i class="fas fa-search-location"></i> Rastrear Entrega
+        </a>
+    </div>
+
+    <div class="nav-section" style="margin-top: 16px;">
+        <div class="nav-label">Información</div>
+        <a href="#nosotros" class="nav-item">
+            <i class="fas fa-info-circle"></i> Sobre Nosotros
+        </a>
+        <a href="#resenas" class="nav-item">
+            <i class="fas fa-star"></i> Reseñas
+        </a>
+    </div>
+
+    <div class="nav-section" id="adminNav" style="margin-top: 16px; display: none;">
+        <div class="nav-label">Administración</div>
+        <a href="crud_alimento/index.html" class="nav-item">
+            <i class="fas fa-apple-whole"></i> Alimentos
+        </a>
+        <a href="crud_donacion/index.html" class="nav-item">
+            <i class="fas fa-hand-holding-dollar"></i> Donaciones
+        </a>
+        <a href="crud_beneficiario/index.html" class="nav-item">
+            <i class="fas fa-users"></i> Beneficiarios
+        </a>
+        <a href="crud_entregas/index.html" class="nav-item">
+            <i class="fas fa-truck"></i> Entregas
+        </a>
+        <a href="admin_resenas.html" class="nav-item">
+            <i class="fas fa-comments"></i> Reseñas
+        </a>
+    </div>
+
+    <div class="sidebar-footer">
+        <p>© 2026 DonAlimento</p>
+        <p>Gestión Social INAC</p>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-title">
+            Portal Solidario <span>/ Inicio</span>
+        </div>
+        <div class="topbar-stats">
+            <div class="stat-pill">
+                <i class="fas fa-users"></i>
+                <span id="topBenef">0</span> beneficiarios
+            </div>
+            <div class="stat-pill">
+                <i class="fas fa-box"></i>
+                <span id="topDon">0</span> donaciones
+            </div>
+            <div class="stat-pill" id="adminBadge" style="display:none; background:#dbeafe; border-color:#93c5fd; color:#1e40af;">
+                <i class="fas fa-lock" style="color:#1e40af;"></i> Admin activo
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <!-- HERO -->
+        <div class="hero">
+            <div class="hero-text">
+                <div class="hero-badge">🇸🇻 El Salvador</div>
+                <h1>Conectando Corazones,<br>Nutriendo Comunidades</h1>
+                <p>Sistema integral de gestión de donaciones alimentarias. <span>Transparente, trazable y eficiente</span> para quienes más lo necesitan.</p>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="icon-wrap" style="background:#dbeafe;">
+                    <i class="fas fa-users" style="color:var(--primary);"></i>
+                </div>
+                <div class="label">Beneficiarios</div>
+                <div class="value" id="statBenef">0</div>
+                <div class="sub">registrados en el sistema</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-wrap" style="background:#d1fae5;">
+                    <i class="fas fa-hand-holding-dollar" style="color:var(--accent);"></i>
+                </div>
+                <div class="label">Donaciones</div>
+                <div class="value" id="statDon">0</div>
+                <div class="sub">recibidas en total</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-wrap" style="background:#fef3c7;">
+                    <i class="fas fa-apple-whole" style="color:var(--warning);"></i>
+                </div>
+                <div class="label">Alimentos</div>
+                <div class="value" id="statAli">0</div>
+                <div class="sub">tipos en inventario</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-wrap" style="background:#fce7f3;">
+                    <i class="fas fa-star" style="color:#ec4899;"></i>
+                </div>
+                <div class="label">Calificación</div>
+                <div class="value" id="statRating">--</div>
+                <div class="sub">promedio de reseñas</div>
+            </div>
+        </div>
+
+        <!-- SERVICIOS -->
+        <div id="servicios" class="section-header">
+            <h2>Servicios al Público</h2>
+            <p>Accede a los servicios disponibles para la comunidad</p>
+        </div>
+        <div class="services-grid">
+            <a href="publico_donar.html" class="service-card">
+                <div class="service-icon" style="background:#dbeafe;">
+                    <i class="fas fa-box-open" style="color:var(--primary);"></i>
+                </div>
+                <h3>Hacer una Donación</h3>
+                <p>Registra los alimentos que deseas donar y contribuye a nuestra comunidad.</p>
+                <span class="service-btn">Ir a donar <i class="fas fa-arrow-right"></i></span>
+            </a>
+            <a href="pedir_apoyo.html" class="service-card">
+                <div class="service-icon" style="background:#d1fae5;">
+                    <i class="fas fa-hand-holding-heart" style="color:var(--accent);"></i>
+                </div>
+                <h3>Solicitar Apoyo</h3>
+                <p>Regístrate como beneficiario y recibe ayuda alimentaria con seguimiento.</p>
+                <span class="service-btn">Solicitar <i class="fas fa-arrow-right"></i></span>
+            </a>
+            <a href="rastreo.html" class="service-card">
+                <div class="service-icon" style="background:#fef3c7;">
+                    <i class="fas fa-search-location" style="color:var(--warning);"></i>
+                </div>
+                <h3>Rastrear mi Entrega</h3>
+                <p>Consulta el estado de tu solicitud o donación con tu código único.</p>
+                <span class="service-btn">Rastrear <i class="fas fa-arrow-right"></i></span>
+            </a>
+        </div>
+
+        <hr class="divider">
+
+        <!-- SOBRE NOSOTROS -->
+        <div id="nosotros" class="section-header">
+            <h2>Sobre Nosotros</h2>
+            <p>Conoce nuestra misión y compromiso</p>
+        </div>
+        <div class="info-grid">
+            <div class="info-card">
+                <h4><i class="fas fa-bullseye"></i> Misión</h4>
+                <p>Conectar donantes con personas que necesitan apoyo alimentario de forma rápida, trazable y transparente, asegurando que cada donación llegue a quien más lo necesita.</p>
+            </div>
+            <div class="info-card">
+                <h4><i class="fas fa-eye"></i> Visión</h4>
+                <p>Ser la plataforma de referencia en gestión de donaciones alimentarias en Centroamérica, promoviendo la solidaridad y reduciendo el desperdicio de alimentos.</p>
+            </div>
+            <div class="info-card">
+                <h4><i class="fas fa-heart"></i> Valores</h4>
+                <p>Transparencia, solidaridad, eficiencia y compromiso social. Cada acción está guiada por el respeto a la dignidad de las comunidades que servimos.</p>
+            </div>
+            <div class="info-card">
+                <h4><i class="fas fa-shield-alt"></i> Compromiso</h4>
+                <p>Cada donación es registrada, verificada y rastreada para garantizar que llegue a quien más lo necesita. Cero opacidad, máxima responsabilidad.</p>
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- RESEÑAS -->
+        <div id="resenas" class="section-header reviews-section">
+            <h2>Reseñas de la Comunidad</h2>
+            <p>Lo que dicen quienes han usado DonAlimento</p>
+        </div>
+
+        <div class="rating-summary">
+            <div class="rating-big" id="promedioNum">--</div>
+            <div>
+                <div class="rating-stars-big" id="promedioStars">☆☆☆☆☆</div>
+                <div class="rating-count" id="totalResenas">0 reseñas</div>
+            </div>
+        </div>
+
+        <div class="reviews-grid" id="contenedorResenas">
+            <div style="grid-column: 1/-1; text-align:center; color:var(--text-2); padding: 32px;">
+                <i class="fas fa-spinner fa-spin" style="font-size:20px; margin-bottom:8px; display:block;"></i>
+                Cargando reseñas...
+            </div>
+        </div>
+
+        <div class="review-form-card">
+            <h3><i class="fas fa-pen" style="color:var(--primary); margin-right:8px;"></i>Deja tu Reseña</h3>
+            <label class="form-label">Tu nombre</label>
+            <input type="text" id="rNombre" class="form-input" placeholder="Ej. María García">
+            <label class="form-label">Calificación</label>
+            <div class="star-selector" id="starSelector">
+                <input type="radio" name="stars" id="s5" value="5"><label for="s5">★</label>
+                <input type="radio" name="stars" id="s4" value="4"><label for="s4">★</label>
+                <input type="radio" name="stars" id="s3" value="3"><label for="s3">★</label>
+                <input type="radio" name="stars" id="s2" value="2"><label for="s2">★</label>
+                <input type="radio" name="stars" id="s1" value="1"><label for="s1">★</label>
+            </div>
+            <label class="form-label">Tu experiencia</label>
+            <textarea id="rMensaje" class="form-input form-textarea" placeholder="Cuéntanos tu experiencia con DonAlimento..."></textarea>
+            <button onclick="enviarResena()" class="btn-accent">
+                <i class="fas fa-paper-plane"></i> Publicar Reseña
+            </button>
+        </div>
+
+        <hr class="divider">
+
+        <!-- PANEL ADMIN -->
+        <div id="adminPanel">
+            <div class="section-header">
+                <h2><i class="fas fa-lock" style="color:var(--primary); margin-right:6px;"></i>Panel de Control</h2>
+                <p>Acceso administrativo activo</p>
+            </div>
+            <div class="admin-grid">
+                <a href="crud_alimento/index.html" class="admin-card">
+                    <i class="fas fa-apple-whole"></i>
+                    <h4>Alimentos</h4>
+                    <p>Inventario PEPS</p>
+                </a>
+                <a href="crud_donacion/index.html" class="admin-card">
+                    <i class="fas fa-hand-holding-dollar"></i>
+                    <h4>Donaciones</h4>
+                    <p>Historial completo</p>
+                </a>
+                <a href="crud_beneficiario/index.html" class="admin-card">
+                    <i class="fas fa-users"></i>
+                    <h4>Beneficiarios</h4>
+                    <p>Gestión de personas</p>
+                </a>
+                <a href="crud_entregas/index.html" class="admin-card">
+                    <i class="fas fa-truck"></i>
+                    <h4>Entregas</h4>
+                    <p>Control de salidas</p>
+                </a>
+                <a href="admin_resenas.html" class="admin-card">
+                    <i class="fas fa-comments"></i>
+                    <h4>Reseñas</h4>
+                    <p>Gestionar comentarios</p>
+                </a>
+            </div>
+        </div>
+
+    </div><!-- /content -->
+
+    <div class="footer">
+        © 2026 DonAlimento · Gestión Social INAC · El Salvador
+    </div>
+</main>
+
+<a href="https://wa.me/50370414555" class="wa-btn" target="_blank">
+    <i class="fab fa-whatsapp"></i>
+</a>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const db = getFirestore(initializeApp({
+        apiKey: "AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+        authDomain: "donalimento-23129.firebaseapp.com",
+        projectId: "donalimento-23129",
+        storageBucket: "donalimento-23129.firebasestorage.app",
+        messagingSenderId: "928691999801",
+        appId: "1:928691999801:web:0ed2c217164f0a48b269e8"
+    }));
+
+    // Estadísticas
+    onSnapshot(collection(db, "solicitudes_apoyo"), s => {
+        document.getElementById('statBenef').innerText = s.size;
+        document.getElementById('topBenef').innerText = s.size;
+    });
+    onSnapshot(collection(db, "donaciones_recibidas"), s => {
+        document.getElementById('statDon').innerText = s.size;
+        document.getElementById('topDon').innerText = s.size;
+    });
+    onSnapshot(collection(db, "alimentos"), s => {
+        document.getElementById('statAli').innerText = s.size;
+    });
+
+    // Reseñas
+    onSnapshot(collection(db, "resenas"), (snap) => {
+        const cont = document.getElementById('contenedorResenas');
+        cont.innerHTML = '';
+
+        if (snap.empty) {
+            cont.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-2);padding:32px;"><i class="fas fa-comment-slash" style="font-size:24px;margin-bottom:8px;display:block;"></i>Aún no hay reseñas. ¡Sé el primero!</div>';
+            document.getElementById('promedioNum').innerText = '--';
+            document.getElementById('promedioStars').innerText = '☆☆☆☆☆';
+            document.getElementById('totalResenas').innerText = '0 reseñas';
+            document.getElementById('statRating').innerText = '--';
+            return;
+        }
+
+        let total = 0;
+        snap.forEach(d => {
+            const r = d.data();
+            total += r.estrellas || 0;
+            const llenas = '★'.repeat(r.estrellas || 0);
+            const vacias = '☆'.repeat(5 - (r.estrellas || 0));
+            const inicial = (r.nombre || 'A')[0].toUpperCase();
+            const respuesta = r.respuesta ? `
+                <div class="review-response">
+                    <strong><i class="fas fa-reply"></i> Respuesta del equipo:</strong><br>${r.respuesta}
+                </div>` : '';
+
+            cont.innerHTML += `
+                <div class="review-card">
+                    <div class="review-stars">${llenas}<span style="color:#d1d5db;">${vacias}</span></div>
+                    <p class="review-text">"${r.mensaje || ''}"</p>
+                    ${respuesta}
+                    <div class="review-author">
+                        <div class="review-avatar">${inicial}</div>
+                        <div>
+                            <b>${r.nombre || 'Anónimo'}</b>
+                            <span>${r.fecha || ''}</span>
+                        </div>
+                    </div>
+                </div>`;
+        });
+
+        const prom = (total / snap.size).toFixed(1);
+        document.getElementById('promedioNum').innerText = prom;
+        document.getElementById('promedioStars').innerText = '★'.repeat(Math.round(total / snap.size)) + '☆'.repeat(5 - Math.round(total / snap.size));
+        document.getElementById('totalResenas').innerText = `${snap.size} reseña${snap.size !== 1 ? 's' : ''}`;
+        document.getElementById('statRating').innerText = prom + ' ★';
+    });
+
+    // Enviar reseña
+    window.enviarResena = async () => {
+        const nombre = document.getElementById('rNombre').value.trim();
+        const mensaje = document.getElementById('rMensaje').value.trim();
+        const estrellaEl = document.querySelector('input[name="stars"]:checked');
+
+        if (!nombre || !mensaje)
+            return Swal.fire({ icon: 'warning', title: 'Campos incompletos', text: 'Escribe tu nombre y mensaje.', confirmButtonColor: '#1a56db' });
+        if (!estrellaEl)
+            return Swal.fire({ icon: 'warning', title: 'Falta calificación', text: 'Selecciona cuántas estrellas merece.', confirmButtonColor: '#1a56db' });
+
+        try {
+            await addDoc(collection(db, "resenas"), {
+                nombre, mensaje,
+                estrellas: parseInt(estrellaEl.value),
+                fecha: new Date().toLocaleDateString('es-SV'),
+                respuesta: ''
+            });
+
+            // Limpiar primero
+            document.getElementById('rNombre').value = '';
+            document.getElementById('rMensaje').value = '';
+            document.querySelectorAll('input[name="stars"]').forEach(i => i.checked = false);
+
+            Swal.fire({
+                icon: 'success',
+                title: '¡Gracias por tu reseña!',
+                text: 'Tu opinión fue publicada.',
+                confirmButtonColor: '#1a56db',
+                timer: 2000,
+                timerProgressBar: true
+            });
+        } catch(e) {
+            Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo publicar.' });
+        }
+    };
+</script>
+
+<!-- Admin secreto -->
+<script>
+    let buffer = "";
+    window.addEventListener('keydown', e => {
+        buffer += e.key.toLowerCase();
+        if (buffer.length > 5) buffer = buffer.slice(-5);
+        if (buffer === "admin") {
+            document.getElementById('adminPanel').style.display = 'block';
+            document.getElementById('adminNav').style.display = 'block';
+            document.getElementById('adminBadge').style.display = 'flex';
+            window.scrollTo({ top: document.getElementById('adminPanel').offsetTop - 80, behavior: 'smooth' });
+            buffer = "";
+        }
+    });
+
+    // Nav activo al hacer scroll
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+</script>
+
+</body>
+</html>

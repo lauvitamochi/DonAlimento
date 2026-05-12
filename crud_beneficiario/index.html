@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Beneficiarios | DonAlimento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --bg: #0e1b2b; --card: #1a2f44; --accent: #00e676; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; padding: 20px; }
+        .card-c { background: var(--card); border-radius: 15px; padding: 25px; border: 1px solid rgba(255,255,255,0.1); }
+        .form-control { background: #0e1b2b; border: 1px solid #333; color: white; margin-bottom: 15px; }
+        .form-control:focus { background: #0e1b2b; color: white; border-color: var(--accent); box-shadow: none; }
+        .btn-registrar { background: var(--accent); color: #0e1b2b; font-weight: bold; width: 100%; border: none; padding: 12px; border-radius: 8px; }
+        .badge-fuente { font-size: 10px; padding: 3px 7px; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-success fw-bold"><i class="fas fa-users-cog me-2"></i> Panel de Beneficiarios</h2>
+            <a href="../index.html" class="btn btn-outline-light btn-sm">
+                <i class="fas fa-home me-1"></i> Volver al Inicio
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card-c">
+                    <h5 class="mb-4 text-info">Registrar Nuevo</h5>
+                    <form id="formB">
+                        <input type="text" id="nombreB" class="form-control" placeholder="Nombre completo" required>
+                        <input type="text" id="ubicacionB" class="form-control" placeholder="Comunidad / Dirección" required>
+                        <input type="date" id="fechaB" class="form-control" required>
+                        <button type="submit" class="btn btn-registrar shadow">REGISTRAR EN SISTEMA</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card-c">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-muted mb-0">Incluye registros del panel admin y del portal público</h6>
+                        <span id="totalBadge" class="badge bg-success">0 registros</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Beneficiario / Código</th>
+                                    <th>Ubicación</th>
+                                    <th>Alimentos</th>
+                                    <th>Estado</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaB"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+            authDomain: "donalimento-23129.firebaseapp.com",
+            projectId: "donalimento-23129",
+            storageBucket: "donalimento-23129.firebasestorage.app",
+            messagingSenderId: "928691999801",
+            appId: "1:928691999801:web:0ed2c217164f0a48b269e8"
+        };
+
+        const db = getFirestore(initializeApp(firebaseConfig));
+        const tbody = document.getElementById('tablaB');
+        const totalBadge = document.getElementById('totalBadge');
+
+        // Mapa para combinar ambas colecciones sin duplicados
+        const registros = new Map();
+
+        const renderTabla = () => {
+            tbody.innerHTML = '';
+            const todos = [...registros.values()];
+            totalBadge.innerText = `${todos.length} registros`;
+
+            if (todos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No hay beneficiarios registrados.</td></tr>';
+                return;
+            }
+
+            todos.forEach(({ id, data, coleccion }) => {
+                const b = data;
+                const nombre = b.nombre || b.beneficiario || 'Sin nombre';
+                const ubicacion = b.ubicacion || b.comunidad || 'N/A';
+                const fecha = b.fecha || '---';
+                const alimentos = b.alimentos_solicitados?.join(', ') || '---';
+                const estado = b.estado || 'Pendiente';
+                const estadoColor = estado === 'Entregado' ? 'bg-success' : estado === 'En proceso' ? 'bg-info' : 'bg-warning text-dark';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>
+                            <b class="text-success">${nombre}</b><br>
+                            <small class="text-warning font-monospace">${id}</small><br>
+                            <small class="text-muted">${fecha}</small>
+                        </td>
+                        <td>${ubicacion}</td>
+                        <td><small>${alimentos}</small></td>
+                        <td>
+                            <select onchange="cambiarEstado('${id}', '${coleccion}', this.value)" class="form-select form-select-sm bg-dark text-white border-secondary" style="min-width:110px">
+                                <option ${estado==='Pendiente'?'selected':''}>Pendiente</option>
+                                <option ${estado==='En proceso'?'selected':''}>En proceso</option>
+                                <option ${estado==='Entregado'?'selected':''}>Entregado</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button onclick="borrarB('${id}', '${coleccion}')" class="btn btn-sm btn-outline-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        };
+
+        // Escuchar colección "beneficiarios" (registros del admin)
+        onSnapshot(collection(db, "beneficiarios"), (snap) => {
+            snap.forEach(d => registros.set('b_' + d.id, { id: d.id, data: d.data(), coleccion: 'beneficiarios' }));
+            snap.docChanges().forEach(change => {
+                if (change.type === 'removed') registros.delete('b_' + change.doc.id);
+            });
+            renderTabla();
+        });
+
+        // Escuchar colección "solicitudes_apoyo" (registros del portal público)
+        onSnapshot(collection(db, "solicitudes_apoyo"), (snap) => {
+            snap.forEach(d => registros.set('s_' + d.id, { id: d.id, data: d.data(), coleccion: 'solicitudes_apoyo' }));
+            snap.docChanges().forEach(change => {
+                if (change.type === 'removed') registros.delete('s_' + change.doc.id);
+            });
+            renderTabla();
+        });
+
+        // Cambiar estado
+        window.cambiarEstado = async (id, coleccion, nuevoEstado) => {
+            await updateDoc(doc(db, coleccion, id), { estado: nuevoEstado });
+            // Si también existe en la otra colección, actualizar ahí también
+            try {
+                const otraCol = coleccion === 'beneficiarios' ? 'solicitudes_apoyo' : 'beneficiarios';
+                await updateDoc(doc(db, otraCol, id), { estado: nuevoEstado });
+            } catch(_) {}
+        };
+
+        // Borrar
+        window.borrarB = async (id, coleccion) => {
+            const result = await Swal.fire({
+                title: '¿Eliminar beneficiario?',
+                text: "Se borrará de la base de datos",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonText: 'Cancelar',
+                background: '#1a2f44',
+                color: '#fff'
+            });
+            if (result.isConfirmed) {
+                await deleteDoc(doc(db, coleccion, id));
+                try {
+                    const otraCol = coleccion === 'beneficiarios' ? 'solicitudes_apoyo' : 'beneficiarios';
+                    await deleteDoc(doc(db, otraCol, id));
+                } catch(_) {}
+            }
+        };
+
+        // Registrar desde el panel admin
+        document.getElementById('formB').onsubmit = async (e) => {
+            e.preventDefault();
+            const n = document.getElementById('nombreB').value.trim();
+            const u = document.getElementById('ubicacionB').value.trim();
+            const f = document.getElementById('fechaB').value;
+            const idCorto = "DA-" + Math.random().toString(36).substr(2, 5).toUpperCase();
+
+            try {
+                const datos = {
+                    nombre: n, beneficiario: n,
+                    ubicacion: u, comunidad: u,
+                    fecha: f, codigo: idCorto,
+                    estado: "Pendiente",
+                    alimentos_solicitados: []
+                };
+                await setDoc(doc(db, "beneficiarios", idCorto), datos);
+                await setDoc(doc(db, "solicitudes_apoyo", idCorto), datos);
+
+                Swal.fire({
+                    title: '¡Registrado!',
+                    html: `Código: <b style="color:#00e676;font-size:1.4em">${idCorto}</b>`,
+                    icon: 'success',
+                    background: '#1a2f44',
+                    color: '#fff'
+                });
+                document.getElementById('formB').reset();
+            } catch (error) {
+                Swal.fire("Error", "No se pudo guardar", "error");
+            }
+        };
+    </script>
+</body>
+</html>
