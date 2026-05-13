@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>DonAlimento | Rastreo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { background: #0e1b2b; color: white; min-height: 100vh; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .card-r { background: #1a2f44; border-radius: 15px; padding: 30px; width: 100%; max-width: 460px; border: 1px solid #00e676; }
+        .res { display: none; margin-top: 20px; padding: 18px; background: rgba(0,230,118,0.08); border-left: 5px solid #00e676; border-radius: 10px; text-align: left; }
+        .form-control { background: #0e1b2b; border: 1px solid #333; color: white; }
+        .form-control:focus { background: #0e1b2b; color: white; border-color: #00e676; box-shadow: none; }
+        .tag-alimento { display: inline-block; background: rgba(0,230,118,0.15); border: 1px solid #00e676; color: #00e676; border-radius: 20px; padding: 3px 10px; font-size: 12px; margin: 2px; }
+        .btn-inicio { position: fixed; top: 15px; left: 15px; }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="btn btn-outline-light btn-sm btn-inicio">
+        <i class="fas fa-home me-1"></i> Inicio
+    </a>
+
+    <div class="card-r shadow-lg text-center">
+        <h3 class="text-success mb-1"><i class="fas fa-search-location me-2"></i>Rastrear Código</h3>
+        <p class="text-muted small mb-3">Funciona para donaciones y solicitudes de apoyo</p>
+
+        <input type="text" id="tIn" class="form-control mb-3 text-center fw-bold"
+               placeholder="Ej: DON-1234 o DA-A3WD"
+               style="font-size: 1.1em; letter-spacing: 2px;">
+
+        <button class="btn btn-success w-100 fw-bold py-2" onclick="buscar()">
+            <i class="fas fa-search me-2"></i>VER ESTADO
+        </button>
+
+        <div id="boxRes" class="res">
+            <h5 id="rTipo" class="mb-3"></h5>
+            <p id="rLinea1" class="mb-2"></p>
+            <p id="rLinea2" class="mb-2"></p>
+            <p id="rLinea3" class="mb-2"></p>
+            <div id="rAlimentos" class="mb-2" style="display:none">
+                <strong>Alimentos solicitados:</strong><br>
+                <div id="rAlimentosTags" class="mt-1"></div>
+            </div>
+            <p class="mt-2 mb-0">
+                <strong>Estado:</strong>
+                <span id="rEst" class="badge bg-warning text-dark ms-1" style="font-size:13px"></span>
+            </p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+            authDomain: "donalimento-23129.firebaseapp.com",
+            projectId: "donalimento-23129",
+            appId: "1:928691999801:web:0ed2c217164f0a48b269e8"
+        };
+        const db = getFirestore(initializeApp(firebaseConfig));
+
+        const mostrarResultado = (tipo, linea1, linea2, linea3, estado, alimentos) => {
+            document.getElementById('rTipo').innerHTML = tipo;
+            document.getElementById('rLinea1').innerHTML = linea1;
+            document.getElementById('rLinea2').innerHTML = linea2;
+            document.getElementById('rLinea3').innerHTML = linea3;
+            document.getElementById('rEst').innerText = estado;
+
+            const divAl = document.getElementById('rAlimentos');
+            const tagsAl = document.getElementById('rAlimentosTags');
+            if (alimentos && alimentos.length > 0) {
+                tagsAl.innerHTML = alimentos.map(a => `<span class="tag-alimento">${a}</span>`).join('');
+                divAl.style.display = 'block';
+            } else {
+                divAl.style.display = 'none';
+            }
+
+            document.getElementById('boxRes').style.display = 'block';
+        };
+
+        window.buscar = async () => {
+            const cod = document.getElementById('tIn').value.trim().toUpperCase();
+            if (!cod) return;
+
+            document.getElementById('boxRes').style.display = 'none';
+
+            // 1. Buscar en donaciones_recibidas por campo "codigo"
+            const qDon = query(collection(db, "donaciones_recibidas"), where("codigo", "==", cod));
+            const snapDon = await getDocs(qDon);
+            if (!snapDon.empty) {
+                const d = snapDon.docs[0].data();
+                mostrarResultado(
+                    '📦 Donación Registrada',
+                    `<strong>Donante:</strong> ${d.nombre_donante || 'Anónimo'}`,
+                    `<strong>Alimento:</strong> ${d.alimento || '---'}`,
+                    `<strong>Fecha:</strong> ${d.fecha || '---'}`,
+                    d.estado || 'Recibido',
+                    []
+                );
+                return;
+            }
+
+            // 2. Buscar en solicitudes_apoyo por campo "codigo"
+            const qApoyo = query(collection(db, "solicitudes_apoyo"), where("codigo", "==", cod));
+            const snapApoyo = await getDocs(qApoyo);
+            if (!snapApoyo.empty) {
+                const d = snapApoyo.docs[0].data();
+                mostrarResultado(
+                    '🤝 Solicitud de Apoyo',
+                    `<strong>Beneficiario:</strong> ${d.beneficiario || d.nombre || '---'}`,
+                    `<strong>Comunidad:</strong> ${d.comunidad || d.ubicacion || '---'}`,
+                    `<strong>Fecha:</strong> ${d.fecha || '---'}`,
+                    d.estado || 'Pendiente',
+                    d.alimentos_solicitados || []
+                );
+                return;
+            }
+
+            // 3. Buscar en solicitudes_apoyo por ID del documento
+            //    (cubre registros viejos tipo TICKET-XXXXX que no tienen campo "codigo")
+            try {
+                const snapById = await getDoc(doc(db, "solicitudes_apoyo", cod));
+                if (snapById.exists()) {
+                    const d = snapById.data();
+                    mostrarResultado(
+                        '🤝 Solicitud de Apoyo',
+                        `<strong>Beneficiario:</strong> ${d.beneficiario || d.nombre || '---'}`,
+                        `<strong>Comunidad:</strong> ${d.comunidad || d.ubicacion || '---'}`,
+                        `<strong>Fecha:</strong> ${d.fecha || '---'}`,
+                        d.estado || 'Pendiente',
+                        d.alimentos_solicitados || []
+                    );
+                    return;
+                }
+            } catch(_) {}
+
+            // 4. Buscar en beneficiarios por ID
+            //    (cubre registros viejos tipo TICKET-XXXXX del panel admin)
+            try {
+                const snapBen = await getDoc(doc(db, "beneficiarios", cod));
+                if (snapBen.exists()) {
+                    const d = snapBen.data();
+                    mostrarResultado(
+                        '🤝 Solicitud de Apoyo',
+                        `<strong>Beneficiario:</strong> ${d.beneficiario || d.nombre || '---'}`,
+                        `<strong>Comunidad:</strong> ${d.comunidad || d.ubicacion || '---'}`,
+                        `<strong>Fecha:</strong> ${d.fecha || '---'}`,
+                        d.estado || 'Pendiente',
+                        d.alimentos_solicitados || []
+                    );
+                    return;
+                }
+            } catch(_) {}
+
+            // No encontrado en ningún lado
+            Swal.fire({
+                icon: 'error',
+                title: 'Código no encontrado',
+                text: 'Verifica que el código esté escrito correctamente.',
+                background: '#1a2f44',
+                color: '#fff',
+                confirmButtonColor: '#00e676'
+            });
+        };
+
+        // Permitir buscar con Enter
+        document.getElementById('tIn').addEventListener('keydown', e => {
+            if (e.key === 'Enter') buscar();
+        });
+    </script>
+</body>
+</html>

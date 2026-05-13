@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hacer Donación | DonAlimento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --yellow:#f5a623; --yellow-d:#d4891a;
+            --dark:#0a0a0a; --dark2:#111827; --dark3:#1f2937;
+            --border:rgba(255,255,255,0.1); --muted:#9ca3af;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:var(--dark);color:white;min-height:100vh;}
+
+        /* NAVBAR */
+        .navbar{display:flex;justify-content:space-between;align-items:center;padding:16px 40px;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+        .nav-logo{font-family:'Dancing Script',cursive;font-size:24px;color:white;}
+        .nav-logo span{color:var(--yellow);}
+        .btn-back{background:transparent;color:rgba(255,255,255,0.7);border:1px solid var(--border);padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;transition:all 0.2s;}
+        .btn-back:hover{color:white;border-color:rgba(255,255,255,0.4);}
+
+        /* CONTENEDOR */
+        .page-wrap{max-width:780px;margin:0 auto;padding:48px 24px 80px;}
+        .page-title{font-family:'Dancing Script',cursive;font-size:42px;margin-bottom:8px;}
+        .page-title span{color:var(--yellow);}
+        .page-sub{color:var(--muted);font-size:14px;margin-bottom:40px;line-height:1.6;}
+
+        /* SELECTOR TIPO */
+        .tipo-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:36px;}
+        .tipo-card{
+            background:var(--dark3);border:2px solid var(--border);border-radius:14px;
+            padding:28px 24px;cursor:pointer;transition:all 0.25s;text-align:center;
+        }
+        .tipo-card:hover{border-color:var(--yellow);transform:translateY(-2px);}
+        .tipo-card.selected{border-color:var(--yellow);background:rgba(245,166,35,0.08);}
+        .tipo-card i{font-size:32px;color:var(--yellow);margin-bottom:14px;display:block;}
+        .tipo-card h3{font-size:16px;font-weight:700;margin-bottom:6px;}
+        .tipo-card p{font-size:12.5px;color:var(--muted);line-height:1.5;}
+
+        /* FORMULARIOS */
+        .form-section{display:none;animation:fadeIn 0.3s ease;}
+        .form-section.active{display:block;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+        .form-card{background:var(--dark2);border:1px solid var(--border);border-radius:16px;padding:36px;margin-bottom:20px;}
+        .form-card h4{font-size:15px;font-weight:700;margin-bottom:20px;color:var(--yellow);display:flex;align-items:center;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+
+        .f-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+        .f-group{margin-bottom:16px;}
+        .f-label{font-size:12.5px;font-weight:600;color:#d1d5db;margin-bottom:6px;display:block;}
+        .f-label .req{color:var(--yellow);}
+        .f-input{
+            width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);
+            color:white;border-radius:8px;padding:10px 14px;font-family:'Inter',sans-serif;
+            font-size:13.5px;transition:border 0.2s;
+        }
+        .f-input:focus{outline:none;border-color:var(--yellow);}
+        .f-input::placeholder{color:#6b7280;}
+        .f-input.error{border-color:#ef4444;}
+
+        /* ITEMS ALIMENTOS */
+        .items-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+        .btn-add{background:rgba(245,166,35,0.15);color:var(--yellow);border:1px solid rgba(245,166,35,0.3);padding:8px 14px;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+        .btn-add:hover{background:rgba(245,166,35,0.25);}
+        .item-row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:12px;}
+        .btn-remove{background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3);width:34px;height:34px;border-radius:7px;cursor:pointer;font-size:14px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;}
+        .btn-remove:hover{background:rgba(239,68,68,0.3);}
+
+        /* CERTIFICACIÓN */
+        .cert-box{background:rgba(245,166,35,0.06);border:1px solid rgba(245,166,35,0.2);border-radius:10px;padding:18px 20px;margin-bottom:16px;}
+        .cert-check{display:flex;align-items:flex-start;gap:12px;cursor:pointer;}
+        .cert-check input{width:18px;height:18px;accent-color:var(--yellow);flex-shrink:0;margin-top:2px;cursor:pointer;}
+        .cert-check span{font-size:13px;color:#d1d5db;line-height:1.6;}
+
+        /* BOTÓN SUBMIT */
+        .btn-submit{
+            width:100%;background:var(--yellow);color:#111;border:none;
+            padding:15px;border-radius:10px;font-family:'Inter',sans-serif;
+            font-size:15px;font-weight:700;cursor:pointer;transition:background 0.2s;
+            display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;
+        }
+        .btn-submit:hover{background:var(--yellow-d);}
+
+        /* DUI formato */
+        .dui-wrap{position:relative;}
+        .dui-counter{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);pointer-events:none;}
+
+        @media(max-width:600px){
+            .tipo-grid,.f-row{grid-template-columns:1fr;}
+            .item-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;}
+            .page-wrap{padding:32px 16px 60px;}
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-logo">Don<span>Alimento</span></div>
+    <a href="index.html" class="btn-back">
+        <i class="fas fa-arrow-left" style="margin-right:6px;"></i>Volver al Inicio
+    </a>
+</nav>
+
+<div class="page-wrap">
+    <div class="page-title">Hacer una <span>Donación</span></div>
+    <p class="page-sub">Gracias por tu generosidad. Completa el formulario según tu tipo de donante. Solo se aceptan alimentos en buen estado y con fecha de vencimiento vigente.</p>
+
+    <!-- PASO 1: SELECCIÓN TIPO -->
+    <div class="tipo-grid" id="tipoGrid">
+        <div class="tipo-card" id="cardPersona" onclick="seleccionarTipo('persona')">
+            <i class="fas fa-user"></i>
+            <h3>Persona Natural</h3>
+            <p>Donante individual que desea contribuir con alimentos de su hogar o compra personal.</p>
+        </div>
+        <div class="tipo-card" id="cardEmpresa" onclick="seleccionarTipo('empresa')">
+            <i class="fas fa-building"></i>
+            <h3>Empresa / Organización</h3>
+            <p>Empresa, supermercado u organización que desea donar alimentos en cantidad.</p>
+        </div>
+    </div>
+
+    <!-- FORMULARIO PERSONA -->
+    <div class="form-section" id="formPersona">
+        <div class="form-card">
+            <h4><i class="fas fa-id-card"></i> Identificación del Donante</h4>
+            <div class="f-row">
+                <div class="f-group">
+                    <label class="f-label">Nombre completo <span class="req">*</span></label>
+                    <input type="text" id="p_nombre" class="f-input" placeholder="Ej. María García López">
+                </div>
+                <div class="f-group">
+                    <label class="f-label">DUI <span class="req">*</span></label>
+                    <div class="dui-wrap">
+                        <input type="text" id="p_dui" class="f-input"
+                               placeholder="000000000" maxlength="9"
+                               oninput="validarDUI(this)"
+                               style="letter-spacing:2px;font-family:monospace;">
+                        <span class="dui-counter" id="duiCount">0/9</span>
+                    </div>
+                </div>
+            </div>
+            <div class="f-row">
+                <div class="f-group">
+                    <label class="f-label">Teléfono de contacto</label>
+                    <input type="text" id="p_tel" class="f-input" placeholder="Ej. 7654-3210" maxlength="9">
+                </div>
+                <div class="f-group">
+                    <label class="f-label">Fecha de donación</label>
+                    <input type="date" id="p_fecha_don" class="f-input" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h4><i class="fas fa-list-ul"></i> Lista de Alimentos a Donar</h4>
+            <div class="items-header">
+                <span style="font-size:13px;color:var(--muted);">Agrega cada alimento con su cantidad y fecha de vencimiento</span>
+                <button class="btn-add" onclick="agregarItem('p')">
+                    <i class="fas fa-plus" style="margin-right:5px;"></i>Agregar alimento
+                </button>
+            </div>
+            <div id="p_items">
+                <!-- Items dinámicos -->
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h4><i class="fas fa-shield-alt"></i> Certificación del Estado</h4>
+            <div class="cert-box">
+                <label class="cert-check">
+                    <input type="checkbox" id="p_cert1">
+                    <span>Certifico que todos los alimentos listados están en <strong>buen estado</strong>, aptos para consumo humano y <strong>NO están vencidos</strong> a la fecha de donación.</span>
+                </label>
+            </div>
+            <div class="cert-box">
+                <label class="cert-check">
+                    <input type="checkbox" id="p_cert2">
+                    <span>Confirmo que los alimentos se encuentran en <strong>condiciones adecuadas de conservación</strong> (temperatura, humedad, empaque íntegro) y las fechas de vencimiento indicadas son correctas.</span>
+                </label>
+            </div>
+        </div>
+
+        <button class="btn-submit" onclick="registrarDonacion('persona')">
+            <i class="fas fa-heart"></i> Registrar mi Donación
+        </button>
+    </div>
+
+    <!-- FORMULARIO EMPRESA -->
+    <div class="form-section" id="formEmpresa">
+        <div class="form-card">
+            <h4><i class="fas fa-building"></i> Identificación de la Empresa</h4>
+            <div class="f-row">
+                <div class="f-group">
+                    <label class="f-label">Nombre de la empresa <span class="req">*</span></label>
+                    <input type="text" id="e_nombre" class="f-input" placeholder="Ej. Súper Selectos S.A. de C.V.">
+                </div>
+                <div class="f-group">
+                    <label class="f-label">NIT <span class="req">*</span></label>
+                    <input type="text" id="e_nit" class="f-input" placeholder="Ej. 0614-123456-101-0" maxlength="17">
+                </div>
+            </div>
+            <div class="f-row">
+                <div class="f-group">
+                    <label class="f-label">Nombre del representante <span class="req">*</span></label>
+                    <input type="text" id="e_rep" class="f-input" placeholder="Ej. Carlos Martínez">
+                </div>
+                <div class="f-group">
+                    <label class="f-label">Teléfono corporativo</label>
+                    <input type="text" id="e_tel" class="f-input" placeholder="Ej. 2234-5678">
+                </div>
+            </div>
+            <div class="f-row">
+                <div class="f-group">
+                    <label class="f-label">Correo electrónico</label>
+                    <input type="email" id="e_email" class="f-input" placeholder="donaciones@empresa.com">
+                </div>
+                <div class="f-group">
+                    <label class="f-label">Fecha de donación</label>
+                    <input type="date" id="e_fecha_don" class="f-input" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h4><i class="fas fa-boxes-stacked"></i> Lista de Productos a Donar</h4>
+            <div class="items-header">
+                <span style="font-size:13px;color:var(--muted);">Detalla cada producto con cantidad, tipo y fecha de vencimiento</span>
+                <button class="btn-add" onclick="agregarItem('e')">
+                    <i class="fas fa-plus" style="margin-right:5px;"></i>Agregar producto
+                </button>
+            </div>
+            <div id="e_items">
+                <!-- Items dinámicos -->
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h4><i class="fas fa-certificate"></i> Certificación Empresarial</h4>
+            <div class="cert-box">
+                <label class="cert-check">
+                    <input type="checkbox" id="e_cert1">
+                    <span>Certificamos que todos los productos listados están en <strong>buen estado</strong>, aptos para consumo humano, <strong>NO vencidos</strong> y con etiquetado legible.</span>
+                </label>
+            </div>
+            <div class="cert-box">
+                <label class="cert-check">
+                    <input type="checkbox" id="e_cert2">
+                    <span>Confirmamos que los productos cumplen con las <strong>condiciones de conservación requeridas</strong> (cadena de frío si aplica, empaque íntegro, libre de contaminantes) y las fechas indicadas son correctas.</span>
+                </label>
+            </div>
+        </div>
+
+        <button class="btn-submit" onclick="registrarDonacion('empresa')">
+            <i class="fas fa-handshake"></i> Registrar Donación Empresarial
+        </button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, setDoc }
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const db = getFirestore(initializeApp({
+        apiKey: "AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+        authDomain: "donalimento-23129.firebaseapp.com",
+        projectId: "donalimento-23129",
+        storageBucket: "donalimento-23129.firebasestorage.app",
+        messagingSenderId: "928691999801",
+        appId: "1:928691999801:web:0ed2c217164f0a48b269e8"
+    }));
+
+    // Fecha de hoy en los campos de fecha donación (solo lectura)
+    const hoy = new Date().toISOString().split('T')[0];
+    document.getElementById('p_fecha_don').value = hoy;
+    document.getElementById('e_fecha_don').value = hoy;
+
+    // Fecha mínima y máxima para vencimiento (hoy + 1 semana)
+    const manana = new Date();
+    manana.setDate(manana.getDate()+1);
+    const maxFecha = new Date();
+    maxFecha.setDate(maxFecha.getDate()+365);
+
+    // Seleccionar tipo
+    window.seleccionarTipo = (tipo) => {
+        document.querySelectorAll('.tipo-card').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
+        document.getElementById('card'+tipo.charAt(0).toUpperCase()+tipo.slice(1)).classList.add('selected');
+        document.getElementById('form'+tipo.charAt(0).toUpperCase()+tipo.slice(1)).classList.add('active');
+        // Agregar primer item automáticamente
+        const prefix = tipo==='persona' ? 'p' : 'e';
+        const cont = document.getElementById(prefix+'_items');
+        if(cont.children.length===0) agregarItem(prefix);
+    };
+
+    // Contador DUI
+    window.validarDUI = (input) => {
+        input.value = input.value.replace(/\D/g,'').slice(0,9);
+        document.getElementById('duiCount').innerText = `${input.value.length}/9`;
+        input.classList.toggle('error', input.value.length > 0 && input.value.length < 9);
+    };
+
+    // Agregar fila de alimento
+    let itemCount = 0;
+    window.agregarItem = (prefix) => {
+        itemCount++;
+        const id = `item_${prefix}_${itemCount}`;
+        const cont = document.getElementById(prefix+'_items');
+        const div = document.createElement('div');
+        div.className = 'item-row';
+        div.id = id;
+        div.innerHTML = `
+            <div class="f-group" style="margin:0;">
+                <label class="f-label" style="font-size:11px;">Nombre del alimento</label>
+                <input type="text" class="f-input item-nombre" placeholder="Ej. Arroz blanco" style="margin:0;">
+            </div>
+            <div class="f-group" style="margin:0;">
+                <label class="f-label" style="font-size:11px;">Cantidad</label>
+                <input type="text" class="f-input item-cantidad" placeholder="Ej. 5 kg" style="margin:0;">
+            </div>
+            <div class="f-group" style="margin:0;">
+                <label class="f-label" style="font-size:11px;">Fecha vencimiento</label>
+                <input type="date" class="f-input item-venc"
+                       min="${manana.toISOString().split('T')[0]}"
+                       max="${maxFecha.toISOString().split('T')[0]}"
+                       style="margin:0;"
+                       onchange="validarFechaVenc(this)">
+            </div>
+            <button class="btn-remove" onclick="document.getElementById('${id}').remove()">
+                <i class="fas fa-trash"></i>
+            </button>`;
+        cont.appendChild(div);
+    };
+
+    // Validar fecha vencimiento
+    window.validarFechaVenc = (input) => {
+        const hoyD = new Date(); hoyD.setHours(0,0,0,0);
+        const selD = new Date(input.value+'T00:00:00');
+        if(selD <= hoyD){
+            Swal.fire({icon:'warning',title:'Fecha no válida',text:'La fecha de vencimiento debe ser posterior a hoy.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            input.value='';
+        }
+    };
+
+    // Lista de palabras que NO son alimentos
+    const noAlimentos = ['jabón','detergente','cloro','shampoo','desinfectante','limpiador','suavizante','cera','veneno','pesticida','insecticida','thinner','pintura','gasolina','alcohol','medicamento','pastilla','aspirina','acetaminofén','ibuprofeno','servilleta','papel','pañal','toalla','ropa','zapato','plástico','vidrio','metal','basura','tierra','arena','piedra','madera'];
+
+    const esAlimento = (nombre) => {
+        const n = nombre.toLowerCase().trim();
+        if(n.length < 2) return false;
+        for(const w of noAlimentos){
+            if(n.includes(w)) return false;
+        }
+        return true;
+    };
+
+    // Guardar en inventario (método PEPS — suma si ya existe)
+    const guardarEnInventario = async (nombre, cantidad, fechaVenc, donante) => {
+        const snap = await getDocs(collection(db,'alimentos'));
+        let encontrado = null;
+        snap.forEach(d => {
+            const a = d.data();
+            if((a.nombre||'').toLowerCase().trim() === nombre.toLowerCase().trim()){
+                encontrado = {id: d.id, data: a};
+            }
+        });
+
+        if(encontrado){
+            // Sumar cantidad al existente
+            const cantActual = encontrado.data.cantidad || '';
+            const numActual = parseFloat(cantActual) || 0;
+            const numNuevo = parseFloat(cantidad) || 0;
+            const unidad = cantidad.replace(/[\d.]/g,'').trim();
+            const nuevaCant = numActual > 0
+                ? `${numActual + numNuevo} ${unidad}`.trim()
+                : `${cantActual} + ${cantidad}`;
+            await updateDoc(doc(db,'alimentos',encontrado.id),{
+                cantidad: nuevaCant,
+                fecha: encontrado.data.fecha < fechaVenc ? encontrado.data.fecha : fechaVenc,
+                ultima_entrada: new Date().toISOString()
+            });
+        } else {
+            // Crear nuevo
+            await addDoc(collection(db,'alimentos'),{
+                nombre: nombre,
+                cantidad: cantidad,
+                fecha: fechaVenc,
+                donado_por: donante,
+                origen: 'Donación pública',
+                fecha_ingreso: new Date().toISOString()
+            });
+        }
+    };
+
+    // Registrar donación
+    window.registrarDonacion = async (tipo) => {
+        const prefix = tipo==='persona' ? 'p' : 'e';
+        const items = [];
+        let errItem = false;
+
+        // Recoger items
+        document.querySelectorAll(`#${prefix}_items .item-row`).forEach(row => {
+            const nombre = row.querySelector('.item-nombre').value.trim();
+            const cantidad = row.querySelector('.item-cantidad').value.trim();
+            const venc = row.querySelector('.item-venc').value;
+            if(!nombre||!cantidad||!venc){ errItem=true; return; }
+            if(!esAlimento(nombre)){
+                Swal.fire({icon:'error',title:'Producto no permitido',html:`<b>"${nombre}"</b> no parece ser un alimento. Solo se aceptan alimentos aptos para consumo humano.`,background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+                errItem=true; return;
+            }
+            items.push({nombre, cantidad, venc});
+        });
+
+        if(errItem) return;
+        if(items.length===0) return Swal.fire({icon:'warning',title:'Sin alimentos',text:'Agrega al menos un alimento.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+
+        // Validar certificaciones
+        if(!document.getElementById(prefix+'_cert1').checked || !document.getElementById(prefix+'_cert2').checked){
+            return Swal.fire({icon:'warning',title:'Certificación requerida',text:'Debes aceptar ambas declaraciones de estado de los alimentos.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+        }
+
+        let donante='', docId='';
+
+        if(tipo==='persona'){
+            const nombre = document.getElementById('p_nombre').value.trim();
+            const dui = document.getElementById('p_dui').value.trim();
+            if(!nombre) return Swal.fire({icon:'warning',title:'Falta el nombre',text:'Ingresa tu nombre completo.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            if(!dui||dui.length!==9) return Swal.fire({icon:'warning',title:'DUI inválido',text:'El DUI debe tener exactamente 9 dígitos.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            donante = nombre;
+            docId = `DON-${Math.random().toString(36).substr(2,6).toUpperCase()}`;
+
+            Swal.fire({title:'Registrando...',allowOutsideClick:false,didOpen:()=>Swal.showLoading(),background:'#1f2937',color:'#fff'});
+
+            try {
+                await addDoc(collection(db,'donaciones_recibidas'),{
+                    codigo: docId,
+                    tipo: 'persona',
+                    nombre_donante: nombre,
+                    dui: dui,
+                    telefono: document.getElementById('p_tel').value.trim(),
+                    alimento: items.map(i=>i.nombre).join(', '),
+                    items: items,
+                    fecha: hoy,
+                    estado: 'Recibido',
+                    certificado: true
+                });
+                for(const item of items){
+                    await guardarEnInventario(item.nombre, item.cantidad, item.venc, nombre);
+                }
+                mostrarExito(docId, nombre, items);
+            } catch(e){ Swal.fire({icon:'error',title:'Error',text:'No se pudo registrar.',background:'#1f2937',color:'#fff'}); }
+
+        } else {
+            const empresa = document.getElementById('e_nombre').value.trim();
+            const nit = document.getElementById('e_nit').value.trim();
+            const rep = document.getElementById('e_rep').value.trim();
+            if(!empresa) return Swal.fire({icon:'warning',title:'Falta el nombre',text:'Ingresa el nombre de la empresa.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            if(!nit) return Swal.fire({icon:'warning',title:'Falta el NIT',text:'Ingresa el NIT de la empresa.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            if(!rep) return Swal.fire({icon:'warning',title:'Falta el representante',text:'Ingresa el nombre del representante.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            donante = empresa;
+            docId = `EMP-${Math.random().toString(36).substr(2,6).toUpperCase()}`;
+
+            Swal.fire({title:'Registrando...',allowOutsideClick:false,didOpen:()=>Swal.showLoading(),background:'#1f2937',color:'#fff'});
+
+            try {
+                await addDoc(collection(db,'donaciones_recibidas'),{
+                    codigo: docId,
+                    tipo: 'empresa',
+                    nombre_donante: empresa,
+                    nit: nit,
+                    representante: rep,
+                    telefono: document.getElementById('e_tel').value.trim(),
+                    email: document.getElementById('e_email').value.trim(),
+                    alimento: items.map(i=>i.nombre).join(', '),
+                    items: items,
+                    fecha: hoy,
+                    estado: 'Recibido',
+                    certificado: true
+                });
+                for(const item of items){
+                    await guardarEnInventario(item.nombre, item.cantidad, item.venc, empresa);
+                }
+                mostrarExito(docId, empresa, items);
+            } catch(e){ Swal.fire({icon:'error',title:'Error',text:'No se pudo registrar.',background:'#1f2937',color:'#fff'}); }
+        }
+    };
+
+    const mostrarExito = (codigo, donante, items) => {
+        Swal.fire({
+            icon:'success',
+            title:'¡Donación Registrada!',
+            html:`
+                <p style="margin-bottom:8px;">Gracias <b>${donante}</b> por tu generosidad 💚</p>
+                <p style="font-size:13px;color:#9ca3af;margin-bottom:12px;">Tu código de seguimiento:</p>
+                <div style="background:#111827;border:1px solid rgba(245,166,35,0.3);border-radius:8px;padding:14px;margin-bottom:12px;">
+                    <span style="font-family:monospace;font-size:22px;font-weight:800;color:#f5a623;letter-spacing:3px;">${codigo}</span>
+                </div>
+                <p style="font-size:12px;color:#9ca3af;">Alimentos registrados: <b>${items.map(i=>i.nombre).join(', ')}</b></p>
+                <p style="font-size:12px;color:#9ca3af;margin-top:4px;">Guarda este código para rastrear tu donación.</p>
+            `,
+            background:'#1f2937',color:'#fff',
+            confirmButtonText:'Entendido',
+            confirmButtonColor:'#f5a623'
+        }).then(()=>location.reload());
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Reseñas | DonAlimento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --bg: #0e1b2b; --card: #1a2f44; --accent: #00e676; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; padding: 30px 20px; }
+        .resena-card { background: var(--card); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px; transition: 0.3s; }
+        .resena-card:hover { border-color: rgba(0,230,118,0.3); }
+        .stars { color: #ffc107; font-size: 18px; }
+        .badge-estrellas { background: rgba(255,193,7,0.15); color: #ffc107; border-radius: 20px; padding: 4px 12px; font-size: 13px; }
+        .respuesta-box { background: rgba(0,230,118,0.06); border-left: 3px solid var(--accent); padding: 12px 15px; border-radius: 8px; margin-top: 12px; }
+        .form-control-dark { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: white; border-radius: 8px; padding: 8px 12px; width: 100%; }
+        .form-control-dark:focus { outline: none; border-color: var(--accent); background: rgba(255,255,255,0.08); color: white; }
+        .avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #0e1b2b; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
+        .resumen-box { background: var(--card); border-radius: 15px; padding: 20px; text-align: center; border: 1px solid rgba(0,230,118,0.2); }
+        .resumen-box h2 { color: var(--accent); font-size: 3rem; font-weight: 900; margin: 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-success fw-bold m-0"><i class="fas fa-comments me-2"></i>Gestión de Reseñas</h2>
+        <a href="index.html" class="btn btn-outline-light btn-sm"><i class="fas fa-home me-1"></i>Inicio</a>
+    </div>
+
+    <!-- Resumen -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="resumen-box">
+                <h2 id="totalCount">0</h2>
+                <p class="text-muted mb-0">Total reseñas</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="resumen-box">
+                <h2 id="promedioCount" style="font-size:2.5rem;">--</h2>
+                <p class="text-muted mb-0">Promedio ⭐</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="resumen-box">
+                <h2 id="sinRespuestaCount">0</h2>
+                <p class="text-muted mb-0">Sin respuesta</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de reseñas -->
+    <div id="listaResenas">
+        <div class="text-center py-5">
+            <div class="spinner-border text-success"></div>
+            <p class="mt-3 text-muted">Cargando reseñas...</p>
+        </div>
+    </div>
+
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, deleteDoc, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+        authDomain: "donalimento-23129.firebaseapp.com",
+        projectId: "donalimento-23129",
+        storageBucket: "donalimento-23129.firebasestorage.app",
+        messagingSenderId: "928691999801",
+        appId: "1:928691999801:web:0ed2c217164f0a48b269e8"
+    };
+
+    const db = getFirestore(initializeApp(firebaseConfig));
+
+    onSnapshot(collection(db, "resenas"), (snap) => {
+        const lista = document.getElementById('listaResenas');
+        lista.innerHTML = '';
+
+        if (snap.empty) {
+            lista.innerHTML = '<div class="text-center text-muted py-5"><i class="fas fa-comment-slash fa-3x mb-3"></i><p>No hay reseñas todavía.</p></div>';
+            document.getElementById('totalCount').innerText = '0';
+            document.getElementById('promedioCount').innerText = '--';
+            document.getElementById('sinRespuestaCount').innerText = '0';
+            return;
+        }
+
+        let totalEst = 0, sinResp = 0;
+        snap.forEach(d => {
+            const r = d.data();
+            totalEst += r.estrellas || 0;
+            if (!r.respuesta) sinResp++;
+
+            const estrellas = '★'.repeat(r.estrellas || 0) + '☆'.repeat(5 - (r.estrellas || 0));
+            const inicial = (r.nombre || 'A')[0].toUpperCase();
+            const tieneRespuesta = r.respuesta && r.respuesta.trim() !== '';
+
+            lista.innerHTML += `
+                <div class="resena-card">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="avatar">${inicial}</div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <b>${r.nombre || 'Anónimo'}</b>
+                                    <span class="text-muted small ms-2">${r.fecha || ''}</span>
+                                </div>
+                                <span class="badge-estrellas">${estrellas}</span>
+                            </div>
+                            <p class="text-muted mt-2 mb-2" style="font-size:14px; line-height:1.6">"${r.mensaje || ''}"</p>
+
+                            ${tieneRespuesta ? `
+                                <div class="respuesta-box">
+                                    <small class="text-success fw-bold"><i class="fas fa-reply me-1"></i>Tu respuesta:</small>
+                                    <p class="mb-0 small text-muted mt-1">${r.respuesta}</p>
+                                </div>` : ''}
+
+                            <!-- Área de respuesta -->
+                            <div class="mt-3" id="areaResp_${d.id}">
+                                <textarea class="form-control-dark mb-2" id="txtResp_${d.id}" rows="2"
+                                    placeholder="${tieneRespuesta ? 'Editar respuesta...' : 'Escribe una respuesta...'}">${tieneRespuesta ? r.respuesta : ''}</textarea>
+                                <div class="d-flex gap-2">
+                                    <button onclick="responder('${d.id}')" class="btn btn-sm btn-success">
+                                        <i class="fas fa-reply me-1"></i>${tieneRespuesta ? 'Actualizar' : 'Responder'}
+                                    </button>
+                                    <button onclick="eliminar('${d.id}')" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash me-1"></i>Eliminar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+
+        document.getElementById('totalCount').innerText = snap.size;
+        document.getElementById('promedioCount').innerText = (totalEst / snap.size).toFixed(1) + ' ⭐';
+        document.getElementById('sinRespuestaCount').innerText = sinResp;
+    });
+
+    window.responder = async (id) => {
+        const texto = document.getElementById(`txtResp_${id}`).value.trim();
+        if (!texto) return Swal.fire({ icon: 'warning', title: 'Escribe una respuesta', background: '#1a2f44', color: '#fff' });
+        await updateDoc(doc(db, "resenas", id), { respuesta: texto });
+        Swal.fire({ icon: 'success', title: '¡Respuesta guardada!', timer: 1500, showConfirmButton: false, background: '#1a2f44', color: '#fff' });
+    };
+
+    window.eliminar = async (id) => {
+        const result = await Swal.fire({
+            title: '¿Eliminar reseña?',
+            text: 'Esta acción no se puede deshacer.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonText: 'Cancelar',
+            confirmButtonText: 'Sí, eliminar',
+            background: '#1a2f44',
+            color: '#fff'
+        });
+        if (result.isConfirmed) {
+            await deleteDoc(doc(db, "resenas", id));
+            Swal.fire({ icon: 'success', title: '¡Eliminada!', timer: 1500, showConfirmButton: false, background: '#1a2f44', color: '#fff' });
+        }
+    };
+</script>
+</body>
+</html>

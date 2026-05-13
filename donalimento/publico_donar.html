@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hacer Donación | DonAlimento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <style>
+        :root { --bg: #0e1b2b; --card: #1a2f44; --accent: #00e676; }
+        body { background: var(--bg); color: white; font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .card-c { background: var(--card); border: none; border-radius: 15px; padding: 30px; width: 100%; max-width: 500px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .btn-a { background: var(--accent); color: #0e1b2b; font-weight: 700; border: none; padding: 12px; }
+        .btn-a:hover { background: #00c868; color: #0e1b2b; }
+        .form-control { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; margin-bottom: 15px; }
+        .form-control:focus { background: rgba(255,255,255,0.1); color: white; border-color: var(--accent); box-shadow: none; }
+        .form-control.is-invalid { border-color: #ff5252; }
+        .form-control.is-valid { border-color: var(--accent); }
+        .step { display: none; }
+        .step.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .dui-wrapper { position: relative; }
+        .dui-counter { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #aaa; pointer-events: none; margin-bottom: 15px; }
+        .dui-hint { font-size: 11px; color: #aaa; margin-top: -12px; margin-bottom: 12px; }
+        .progress-steps { display: flex; justify-content: center; gap: 8px; margin-bottom: 25px; }
+        .step-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: 0.3s; }
+        .step-dot.active { background: var(--accent); transform: scale(1.3); }
+    </style>
+</head>
+<body>
+    <div class="card-c">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold text-success m-0"><i class="fas fa-hand-holding-heart me-2"></i>DonAlimento</h2>
+            <a href="index.html" class="btn btn-sm btn-outline-light"><i class="fas fa-home me-1"></i>Inicio</a>
+        </div>
+
+        <!-- Indicador de pasos -->
+        <div class="progress-steps">
+            <div class="step-dot active" id="dot1"></div>
+            <div class="step-dot" id="dot2"></div>
+        </div>
+
+        <form id="fDonar">
+            <!-- PASO 1: Datos del donante -->
+            <div id="p1" class="step active">
+                <h5 class="mb-3 text-info"><i class="fas fa-user me-2"></i>Paso 1: ¿Quién dona?</h5>
+                <p class="text-muted small mb-3">Completa tus datos personales o de tu empresa.</p>
+
+                <input type="text" id="n" class="form-control" placeholder="Nombre completo o empresa (Ej. Súper Selectos)" required>
+
+                <input type="text" id="t" class="form-control" placeholder="Teléfono de contacto" 
+                       maxlength="8" oninput="this.value=this.value.replace(/\D/g,'')">
+
+                <!-- Campo DUI con contador -->
+                <label class="small text-muted mb-1">DUI <small class="text-warning">(solo personas naturales)</small></label>
+                <div class="dui-wrapper">
+                    <input type="text" id="dui" class="form-control" 
+                           placeholder="000000000"
+                           maxlength="9"
+                           oninput="validarDUI(this)"
+                           style="letter-spacing: 2px; font-family: monospace;">
+                    <span class="dui-counter" id="duiCount">0/9</span>
+                </div>
+                <p class="dui-hint"><i class="fas fa-info-circle me-1"></i>Sin guión. Exactamente 9 dígitos. Opcional para empresas.</p>
+
+                <button type="button" class="btn btn-a w-100" onclick="validarPaso1()">
+                    Siguiente: Detalles del Alimento <i class="fas fa-arrow-right ms-1"></i>
+                </button>
+            </div>
+
+            <!-- PASO 2: Datos del alimento -->
+            <div id="p2" class="step">
+                <h5 class="mb-3 text-info"><i class="fas fa-apple-whole me-2"></i>Paso 2: Información del Alimento</h5>
+
+                <input type="text" id="ali" class="form-control" placeholder="Alimento (Ej. Leche en polvo)" required>
+                <input type="text" id="can" class="form-control" placeholder="Cantidad (Ej. 20 unidades)" required>
+
+                <label class="small text-muted mb-1">Fecha de Vencimiento:</label>
+                <input type="date" id="venc" class="form-control" required>
+
+                <textarea id="obs" class="form-control" placeholder="Notas adicionales (opcional)..." rows="2"></textarea>
+
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-light w-50" onclick="mover(1)">
+                        <i class="fas fa-arrow-left me-1"></i> Regresar
+                    </button>
+                    <button type="submit" class="btn btn-a w-50">
+                        <i class="fas fa-check me-1"></i> Registrar Donación
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+            authDomain: "donalimento-23129.firebaseapp.com",
+            projectId: "donalimento-23129",
+            storageBucket: "donalimento-23129.firebasestorage.app",
+            messagingSenderId: "928691999801",
+            appId: "1:928691999801:web:0ed2c217164f0a48b269e8"
+        };
+
+        const db = getFirestore(initializeApp(firebaseConfig));
+
+        // Validar DUI en tiempo real
+        window.validarDUI = (input) => {
+            input.value = input.value.replace(/\D/g, '').slice(0, 9);
+            const len = input.value.length;
+            document.getElementById('duiCount').innerText = `${len}/9`;
+            if (len === 0) {
+                input.classList.remove('is-valid', 'is-invalid');
+            } else if (len === 9) {
+                input.classList.add('is-valid');
+                input.classList.remove('is-invalid');
+            } else {
+                input.classList.add('is-invalid');
+                input.classList.remove('is-valid');
+            }
+        };
+
+        // Validar paso 1 antes de avanzar
+        window.validarPaso1 = () => {
+            const nombre = document.getElementById('n').value.trim();
+            const dui = document.getElementById('dui').value.trim();
+
+            if (!nombre) {
+                Swal.fire({ icon: 'warning', title: 'Falta el nombre', text: 'Por favor ingresa tu nombre o el de tu empresa.', background: '#1a2f44', color: '#fff' });
+                return;
+            }
+
+            // Si ingresó DUI, debe tener exactamente 9 dígitos
+            if (dui.length > 0 && dui.length !== 9) {
+                Swal.fire({ icon: 'warning', title: 'DUI inválido', text: 'El DUI debe tener exactamente 9 dígitos.', background: '#1a2f44', color: '#fff' });
+                return;
+            }
+
+            mover(2);
+        };
+
+        window.mover = (p) => {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('p' + p).classList.add('active');
+            document.querySelectorAll('.step-dot').forEach((d, i) => {
+                d.classList.toggle('active', i + 1 === p);
+            });
+        };
+
+        const generarCodigo = () => {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            return 'DON-' + Array.from({length: 6}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        };
+
+        document.getElementById('fDonar').onsubmit = async (e) => {
+            e.preventDefault();
+
+            const alimento = document.getElementById('ali').value.trim();
+            const cantidad = document.getElementById('can').value.trim();
+            const venc = document.getElementById('venc').value;
+
+            if (!alimento || !cantidad || !venc) {
+                Swal.fire({ icon: 'warning', title: 'Campos incompletos', text: 'Llena todos los campos del alimento.', background: '#1a2f44', color: '#fff' });
+                return;
+            }
+
+            const codigo = generarCodigo();
+            const donante = document.getElementById('n').value.trim();
+            const dui = document.getElementById('dui').value.trim();
+
+            const infoDonacion = {
+                codigo,
+                nombre_donante: donante,
+                dui: dui || 'No proporcionado',
+                telefono: document.getElementById('t').value.trim(),
+                alimento,
+                cantidad,
+                fecha_vencimiento: venc,
+                notas: document.getElementById('obs').value.trim(),
+                fecha: new Date().toLocaleDateString('es-SV'),
+                estado: "Recibido"
+            };
+
+            try {
+                Swal.fire({ title: 'Guardando...', allowOutsideClick: false, didOpen: () => Swal.showLoading(), background: '#1a2f44', color: '#fff' });
+
+                // 1. Guardar en donaciones_recibidas
+                await addDoc(collection(db, "donaciones_recibidas"), infoDonacion);
+
+                // 2. Agregar automáticamente al inventario de alimentos
+                await addDoc(collection(db, "alimentos"), {
+                    nombre: alimento,
+                    cantidad: cantidad,
+                    fecha: venc,
+                    donado_por: donante,
+                    codigo_referencia: codigo,
+                    origen: "Donación pública"
+                });
+
+                Swal.fire({
+                    title: '¡Donación Registrada!',
+                    html: `
+                        <p>Gracias <b>${donante}</b> por tu apoyo 💚</p>
+                        <p class="text-muted small">Tu código de seguimiento:</p>
+                        <h2 style="color:#00e676; letter-spacing:3px; font-family:monospace;">${codigo}</h2>
+                        <p class="text-muted small">Puedes rastrear tu donación con este código en la página principal.</p>
+                    `,
+                    icon: 'success',
+                    background: '#1a2f44',
+                    color: '#fff',
+                    confirmButtonText: 'Entendido',
+                    confirmButtonColor: '#00e676'
+                }).then(() => location.reload());
+
+            } catch (error) {
+                console.error(error);
+                Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo guardar. Intenta de nuevo.', background: '#1a2f44', color: '#fff' });
+            }
+        };
+    </script>
+</body>
+</html>

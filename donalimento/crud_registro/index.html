@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registros del Sistema - Firebase</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { background-color: #eceff1; font-family: 'Segoe UI', sans-serif; }
+        .card { border-radius: 15px; box-shadow: 0 6px 12px rgba(0,0,0,0.1); border: none; }
+        h1, h3 { color: #455a64; font-weight: bold; }
+        .btn-registrar { background-color: #607d8b; color: white; font-weight: bold; border-radius: 8px; }
+        .btn-registrar:hover { background-color: #455a64; color: white; }
+        .btn-volver { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="container mt-4">
+        <a href="../index.html" class="btn btn-outline-secondary btn-volver">
+            <i class="fas fa-arrow-left"></i> Volver al Menú Principal
+        </a>
+
+        <h1 class="text-center p-3">
+            <i class="fas fa-clipboard-list"></i> Bitácora de Registros
+        </h1>
+        
+        <div class="row">
+            <div class="col-md-5 mb-4">
+                <div class="card p-4">
+                    <h3>Nuevo Apunte</h3>
+                    <form id="formRegistro">
+                        <div class="mb-3">
+                            <label class="form-label">Usuario / Responsable</label>
+                            <input type="text" class="form-control" id="usuarioR" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Acción Realizada</label>
+                            <textarea class="form-control" id="accionR" rows="3" placeholder="Ej: Revisión de inventario mensual" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-registrar w-100">
+                            <i class="fas fa-pen"></i> Guardar en Bitácora
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="card p-4">
+                    <h3>Historial de Actividad</h3>
+                    <table class="table table-hover mt-3">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>Responsable</th>
+                                <th>Acción</th>
+                                <th>Eliminar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaRegistros"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+            authDomain: "donalimento-23129.firebaseapp.com",
+            projectId: "donalimento-23129",
+            storageBucket: "donalimento-23129.firebasestorage.app",
+            messagingSenderId: "928691999801",
+            appId: "1:928691999801:web:0ed2c217164f0a48b269e8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // REGISTRAR
+        document.getElementById('formRegistro').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await addDoc(collection(db, "registros_sistema"), {
+                    usuario: document.getElementById('usuarioR').value,
+                    accion: document.getElementById('accionR').value,
+                    fecha: new Date().toLocaleString()
+                });
+                e.target.reset();
+            } catch (err) { console.error(err); }
+        });
+
+        // MOSTRAR
+        onSnapshot(collection(db, "registros_sistema"), (querySnapshot) => {
+            const tabla = document.getElementById('tablaRegistros');
+            tabla.innerHTML = '';
+            querySnapshot.forEach((docSnap) => {
+                const r = docSnap.data();
+                tabla.innerHTML += `
+                    <tr>
+                        <td>${r.usuario}</td>
+                        <td>${r.accion}</td>
+                        <td>
+                            <button class="btn btn-outline-danger btn-sm" onclick="borrarReg('${docSnap.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        });
+
+        window.borrarReg = async (id) => {
+            if(confirm("¿Borrar este registro de la bitácora?")) {
+                await deleteDoc(doc(db, "registros_sistema", id));
+            }
+        };
+    </script>
+</body>
+</html>
