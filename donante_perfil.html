@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil | DonAlimento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root{--yellow:#f5a623;--yellow-d:#d4891a;--dark:#0a0a0a;--dark2:#111827;--dark3:#1f2937;--border:rgba(255,255,255,0.08);--muted:#9ca3af;--green:#10b981;--red:#ef4444;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:var(--dark2);color:white;min-height:100vh;}
+        .topbar{background:var(--dark);border-bottom:1px solid var(--border);padding:13px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:200;}
+        .top-logo{font-family:'Dancing Script',cursive;font-size:22px;color:white;}
+        .top-logo span{color:var(--yellow);}
+        .top-logo small{font-family:'Inter',sans-serif;color:var(--muted);font-weight:400;font-size:13px;margin-left:4px;}
+        .top-right{display:flex;align-items:center;gap:8px;}
+        .btn-inicio{background:transparent;color:var(--muted);border:1px solid var(--border);padding:7px 14px;border-radius:7px;font-size:12.5px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+        .btn-inicio:hover{color:white;border-color:rgba(255,255,255,0.3);}
+        .btn-logout{background:transparent;color:#f87171;border:1px solid rgba(239,68,68,0.3);padding:7px 14px;border-radius:7px;font-size:12.5px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+        .btn-logout:hover{background:rgba(239,68,68,0.1);}
+        .layout{display:flex;min-height:calc(100vh - 57px);}
+        .sidebar{width:230px;background:var(--dark);border-right:1px solid var(--border);padding:24px 0;flex-shrink:0;display:flex;flex-direction:column;}
+        .sidebar-avatar{padding:0 16px 20px;border-bottom:1px solid var(--border);margin-bottom:12px;text-align:center;}
+        .avatar-wrap{position:relative;width:72px;height:72px;margin:0 auto 10px;cursor:pointer;}
+        .avatar-circle{width:72px;height:72px;border-radius:50%;background:var(--yellow);color:#111;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;border:3px solid var(--yellow);overflow:hidden;}
+        .avatar-circle img{width:100%;height:100%;object-fit:cover;}
+        .avatar-edit{position:absolute;bottom:0;right:0;width:22px;height:22px;border-radius:50%;background:var(--yellow);color:#111;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;}
+        .sidebar-name{font-size:13.5px;font-weight:700;margin-bottom:3px;}
+        .sidebar-email{font-size:11px;color:var(--muted);}
+        .sidebar-tipo{font-size:10px;background:rgba(245,166,35,0.15);color:var(--yellow);border:1px solid rgba(245,166,35,0.25);border-radius:10px;padding:2px 8px;margin-top:6px;display:inline-block;font-weight:600;}
+        .nav-section{padding:0 10px;margin-bottom:8px;}
+        .nav-label{font-size:10px;font-weight:700;color:#4b5563;text-transform:uppercase;letter-spacing:1.5px;padding:0 6px;margin-bottom:6px;}
+        .nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;}
+        .nav-item i{width:15px;text-align:center;font-size:12px;color:#4b5563;}
+        .nav-item:hover{background:rgba(255,255,255,0.05);color:white;}
+        .nav-item.active{background:rgba(245,166,35,0.12);color:var(--yellow);}
+        .nav-item.active i{color:var(--yellow);}
+        .nav-badge{margin-left:auto;background:rgba(239,68,68,0.2);color:#f87171;border-radius:10px;padding:1px 7px;font-size:10px;}
+        .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+        .btn-donar-side{width:100%;background:var(--yellow);color:#111;border:none;padding:10px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;justify-content:center;gap:7px;}
+        .btn-donar-side:hover{background:var(--yellow-d);}
+        .main{flex:1;padding:28px;overflow:auto;}
+        .ph-header{background:linear-gradient(135deg,var(--dark3) 0%,rgba(245,166,35,0.06) 100%);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:22px;}
+        .ph-top{display:flex;gap:20px;align-items:center;margin-bottom:20px;}
+        .ph-avatar{width:80px;height:80px;border-radius:50%;background:var(--yellow);color:#111;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;flex-shrink:0;border:3px solid var(--yellow);overflow:hidden;}
+        .ph-avatar img{width:100%;height:100%;object-fit:cover;}
+        .ph-info h2{font-size:20px;font-weight:800;margin-bottom:4px;}
+        .ph-info p{font-size:13px;color:var(--muted);}
+        .ph-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+        .tag{font-size:11px;padding:3px 10px;border-radius:12px;font-weight:600;}
+        .tag-yellow{background:rgba(245,166,35,0.15);color:var(--yellow);border:1px solid rgba(245,166,35,0.25);}
+        .tag-gray{background:rgba(107,114,128,0.15);color:var(--muted);border:1px solid rgba(107,114,128,0.25);}
+        .ph-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+        .ph-stat{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+        .ph-stat .num{font-size:22px;font-weight:800;color:var(--yellow);}
+        .ph-stat .lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+        .sec-hdr{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+        .sec-hdr i{color:var(--yellow);}
+        .don-card{background:var(--dark3);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:12px;display:flex;gap:14px;align-items:flex-start;transition:border-color 0.2s;}
+        .don-card:hover{border-color:rgba(245,166,35,0.25);}
+        .don-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+        .don-body{flex:1;}
+        .don-cod{font-family:monospace;font-size:11.5px;color:var(--yellow);font-weight:700;background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.2);padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:4px;}
+        .don-nombre{font-size:14px;font-weight:600;margin-bottom:3px;}
+        .don-items{font-size:12px;color:var(--muted);margin-bottom:4px;}
+        .don-fecha{font-size:11px;color:#4b5563;}
+        .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:600;}
+        .b-green{background:rgba(16,185,129,0.15);color:#34d399;}
+        .b-orange{background:rgba(245,158,11,0.15);color:#fbbf24;}
+        .b-blue{background:rgba(59,130,246,0.15);color:#93c5fd;}
+        .b-red{background:rgba(239,68,68,0.15);color:#f87171;}
+        .btn-entregar{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:6px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+        .btn-entregar:hover{background:rgba(16,185,129,0.3);}
+        .settings-card{background:var(--dark3);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px;}
+        .settings-card h4{font-size:14px;font-weight:700;margin-bottom:16px;color:var(--yellow);display:flex;align-items:center;gap:7px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+        .f-group{margin-bottom:14px;}
+        .f-label{font-size:12px;font-weight:600;color:#d1d5db;margin-bottom:5px;display:block;}
+        .f-hint{font-size:11px;color:var(--muted);margin-top:3px;}
+        .f-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:white;border-radius:8px;padding:9px 13px;font-family:'Inter',sans-serif;font-size:13px;transition:border 0.2s;}
+        .f-input:focus{outline:none;border-color:var(--yellow);}
+        .f-input::placeholder{color:#4b5563;}
+        .f-input:read-only{color:var(--muted);}
+        .f-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+        .btn-save{background:var(--yellow);color:#111;border:none;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:background 0.2s;}
+        .btn-save:hover{background:var(--yellow-d);}
+        .btn-danger{background:transparent;color:#f87171;border:1px solid rgba(239,68,68,0.3);padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+        .pass-wrap{position:relative;}
+        .pass-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;}
+        .foto-area{border:2px dashed rgba(245,166,35,0.3);border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:14px;}
+        .foto-area:hover{border-color:var(--yellow);background:rgba(245,166,35,0.04);}
+        .foto-preview{width:90px;height:90px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;border:3px solid var(--yellow);}
+        .empty{text-align:center;padding:40px;color:var(--muted);}
+        .empty i{font-size:36px;display:block;margin-bottom:12px;opacity:0.4;}
+        .loading-spin{text-align:center;padding:30px;color:var(--muted);}
+        .input-wrap{position:relative;}
+        .input-cnt{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--muted);background:var(--dark3);padding:1px 5px;border-radius:3px;pointer-events:none;}
+        .filter-btn{background:var(--dark3);color:var(--muted);border:1px solid var(--border);padding:7px 14px;border-radius:7px;font-size:12.5px;cursor:pointer;transition:all 0.2s;}
+        .filter-btn.active{background:rgba(245,166,35,0.15);color:var(--yellow);border-color:rgba(245,166,35,0.3);}
+        @media(max-width:768px){.sidebar{display:none;}.ph-stats{grid-template-columns:1fr 1fr;}.f-row{grid-template-columns:1fr;}}
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="top-logo">Don<span>Alimento</span><small>/ Mi Perfil</small></div>
+    <div class="top-right">
+        <button class="btn-inicio" onclick="volverAlInicio()">
+            <i class="fas fa-home"></i> Inicio
+        </button>
+        <button class="btn-logout" onclick="cerrarSesion()">
+            <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+        </button>
+    </div>
+</div>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-avatar">
+            <div class="avatar-wrap" onclick="cambiarVista('settings')">
+                <div class="avatar-circle" id="sideAvatar">?</div>
+                <button class="avatar-edit" title="Cambiar foto"><i class="fas fa-camera"></i></button>
+            </div>
+            <div class="sidebar-name" id="sideName">Cargando...</div>
+            <div class="sidebar-email" id="sideEmail">—</div>
+            <div class="sidebar-tipo" id="sideTipo">—</div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-label">Mi cuenta</div>
+            <button class="nav-item active" id="nav-inicio" onclick="cambiarVista('inicio')">
+                <i class="fas fa-chart-pie"></i> Resumen
+            </button>
+            <button class="nav-item" id="nav-donaciones" onclick="cambiarVista('donaciones')">
+                <i class="fas fa-history"></i> Mis Donaciones
+                <span class="nav-badge" id="pendBadge" style="display:none;"></span>
+            </button>
+            <button class="nav-item" id="nav-nueva" onclick="irADonar()">
+                <i class="fas fa-plus-circle"></i> Nueva Donación
+            </button>
+        </div>
+        <div class="nav-section" style="margin-top:8px;">
+            <div class="nav-label">Cuenta</div>
+            <button class="nav-item" id="nav-settings" onclick="cambiarVista('settings')">
+                <i class="fas fa-user-cog"></i> Configuración
+            </button>
+            <button class="nav-item" id="nav-seguridad" onclick="cambiarVista('seguridad')">
+                <i class="fas fa-shield-alt"></i> Seguridad
+            </button>
+        </div>
+        <div class="sidebar-footer">
+            <button class="btn-donar-side" onclick="irADonar()">
+                <i class="fas fa-box-open"></i> Hacer Donación
+            </button>
+        </div>
+    </aside>
+
+    <main class="main" id="mainContent">
+        <div class="loading-spin">
+            <i class="fas fa-spinner fa-spin" style="font-size:24px;display:block;margin-bottom:10px;"></i>
+            Cargando tu perfil...
+        </div>
+    </main>
+</div>
+
+<input type="file" id="fotoInput" accept="image/*" style="display:none;" onchange="previewFoto(this)">
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut, updatePassword, EmailAuthProvider, reauthenticateWithCredential }
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs }
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const app = initializeApp({
+        apiKey:"AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+        authDomain:"donalimento-23129.firebaseapp.com",
+        projectId:"donalimento-23129",
+        storageBucket:"donalimento-23129.firebasestorage.app",
+        messagingSenderId:"928691999801",
+        appId:"1:928691999801:web:0ed2c217164f0a48b269e8"
+    });
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let perfilData = {};
+    let misDonaciones = [];
+    let fotoBase64 = null;
+
+    // ── SEGURIDAD: cerrar sesión al ir al inicio ──
+    window.volverAlInicio = async () => {
+        const result = await Swal.fire({
+            title: 'Volver al inicio',
+            text: 'Por seguridad, se cerrará tu sesión al salir del perfil.',
+            icon: 'info',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, salir',
+            cancelButtonText: 'Cancelar',
+            background: '#1f2937', color: '#fff', confirmButtonColor: '#f5a623'
+        });
+        if(result.isConfirmed){
+            await signOut(auth);
+            window.location.href = 'index.html';
+        }
+    };
+
+    window.cerrarSesion = async () => {
+        await signOut(auth);
+        window.location.href = 'donante_login.html';
+    };
+
+    window.irADonar = () => window.location.href = 'publico_donar.html';
+
+    // Badge estado
+    const badgeEstado = (estado) => {
+        if(!estado) return '<span class="badge b-blue">Registrado</span>';
+        const e = estado.toLowerCase();
+        if(e.includes('entregado')||e.includes('recibido')) return `<span class="badge b-green"><i class="fas fa-check"></i> ${estado}</span>`;
+        if(e.includes('pendiente')) return `<span class="badge b-orange"><i class="fas fa-clock"></i> ${estado}</span>`;
+        if(e.includes('cancel')) return `<span class="badge b-red"><i class="fas fa-times"></i> ${estado}</span>`;
+        return `<span class="badge b-blue">${estado}</span>`;
+    };
+
+    const esPendiente = (estado) => (estado||'').toLowerCase().includes('pendiente');
+
+    onAuthStateChanged(auth, async (user) => {
+        if(!user){ window.location.href='donante_login.html'; return; }
+        currentUser = user;
+
+        const snap = await getDoc(doc(db,'donantes',user.uid));
+        perfilData = snap.exists() ? snap.data() : {};
+
+        const nombre = perfilData.displayName||perfilData.nombre||perfilData.empresa||user.displayName||'Donante';
+        const tipo = perfilData.tipo||'persona';
+
+        // Sidebar
+        if(perfilData.fotoBase64){
+            document.getElementById('sideAvatar').innerHTML=`<img src="${perfilData.fotoBase64}">`;
+        } else {
+            document.getElementById('sideAvatar').innerText = nombre[0].toUpperCase();
+        }
+        document.getElementById('sideName').innerText = nombre;
+        document.getElementById('sideEmail').innerText = user.email;
+        document.getElementById('sideTipo').innerText = tipo==='empresa'?'🏢 Empresa':'👤 Persona Natural';
+
+        await cargarDonaciones(nombre, user.email);
+        cambiarVista('inicio');
+    });
+
+    const cargarDonaciones = async (nombre, email) => {
+        const ids = new Set();
+        misDonaciones = [];
+        try {
+            const q1 = await getDocs(query(collection(db,'donaciones_recibidas'),where('email','==',email)));
+            q1.forEach(d=>{ if(!ids.has(d.id)){ids.add(d.id);misDonaciones.push({_id:d.id,...d.data()});}});
+        } catch(e){}
+        try {
+            const q2 = await getDocs(query(collection(db,'donaciones_recibidas'),where('nombre_donante','==',nombre)));
+            q2.forEach(d=>{ if(!ids.has(d.id)){ids.add(d.id);misDonaciones.push({_id:d.id,...d.data()});}});
+        } catch(e){}
+
+        const pend = misDonaciones.filter(d=>esPendiente(d.estado));
+        const badge = document.getElementById('pendBadge');
+        if(pend.length>0){badge.innerText=pend.length;badge.style.display='inline';}
+        else badge.style.display='none';
+    };
+
+    // ── MARCAR COMO ENTREGADO ──
+    window.marcarEntregado = async (donId) => {
+        const don = misDonaciones.find(d=>d._id===donId);
+        if(!don) return;
+
+        const result = await Swal.fire({
+            title: '¿Confirmar entrega?',
+            html: `<p style="font-size:13px;color:#9ca3af;">¿Ya entregaste los alimentos de la donación <b style="color:#f5a623;">${don.codigo}</b>?</p>
+                   <p style="font-size:12px;color:#6b7280;margin-top:8px;">Esta acción cambiará el estado a <b style="color:#34d399;">Entregado</b>.</p>`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-check"></i> Sí, ya entregué',
+            cancelButtonText: 'Cancelar',
+            background: '#1f2937', color: '#fff', confirmButtonColor: '#10b981'
+        });
+
+        if(result.isConfirmed){
+            try {
+                await updateDoc(doc(db,'donaciones_recibidas',donId),{
+                    estado: 'Entregado',
+                    fecha_entrega: new Date().toLocaleDateString('es-SV')
+                });
+                // También actualizar en el inventario si tiene código
+                if(don.codigo){
+                    const snapAl = await getDocs(collection(db,'alimentos'));
+                    snapAl.forEach(async d => {
+                        const a = d.data();
+                        if(a.codigo_referencia===don.codigo||a.donacion===don.codigo){
+                            await updateDoc(doc(db,'alimentos',d.id),{estado_donacion:'Entregado'});
+                        }
+                    });
+                }
+                // Actualizar local
+                const idx = misDonaciones.findIndex(d=>d._id===donId);
+                if(idx>-1) misDonaciones[idx].estado = 'Entregado';
+
+                Swal.fire({
+                    icon:'success',
+                    title:'¡Donación marcada como entregada!',
+                    text:'Gracias por confirmar tu entrega. ¡Gracias por tu apoyo! 💚',
+                    background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623',timer:2500,timerProgressBar:true
+                });
+                cambiarVista('donaciones');
+            } catch(e){
+                Swal.fire({icon:'error',title:'Error',text:'No se pudo actualizar.',background:'#1f2937',color:'#fff'});
+            }
+        }
+    };
+
+    // ── RENDER DONACIÓN CARD ──
+    const renderDonCard = (d, mostrarBoton=true) => {
+        const items = d.items?d.items.map(i=>`${i.nombre} (${i.cantidad} ${i.unidad||''})`).join(', '):d.alimento||'—';
+        const pendiente = esPendiente(d.estado);
+        const btnEntregar = (mostrarBoton && pendiente)
+            ? `<button class="btn-entregar" onclick="marcarEntregado('${d._id}')">
+                <i class="fas fa-check-circle"></i> Ya entregué
+               </button>`
+            : '';
+        return `<div class="don-card" style="${pendiente?'border-color:rgba(245,158,11,0.25);':'' }">
+            <div class="don-icon" style="background:rgba(245,166,35,0.12);color:var(--yellow);">
+                <i class="fas fa-${d.tipo==='empresa'?'building':'user'}"></i>
+            </div>
+            <div class="don-body">
+                <span class="don-cod">${d.codigo||'Sin código'}</span>
+                <div class="don-nombre">${d.alimento||items}</div>
+                <div class="don-items">${items}</div>
+                <div class="don-fecha">
+                    <i class="fas fa-calendar" style="margin-right:4px;opacity:0.5;"></i>${d.fecha||'—'}
+                    ${d.fecha_donacion&&d.fecha_donacion!==d.fecha?` · Fecha donación: <b>${d.fecha_donacion}</b>`:''}
+                    ${d.fecha_entrega?` · Entregado: <b style="color:#34d399;">${d.fecha_entrega}</b>`:''}
+                </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+                ${badgeEstado(d.estado)}
+                <div style="font-size:11px;color:#4b5563;">${d.tipo==='empresa'?'Empresarial':'Personal'}</div>
+                ${btnEntregar}
+            </div>
+        </div>`;
+    };
+
+    // ── VISTAS ──
+    window.cambiarVista = (vista) => {
+        document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+        const btn = document.getElementById('nav-'+vista);
+        if(btn) btn.classList.add('active');
+        const main = document.getElementById('mainContent');
+        if(vista==='inicio') renderInicio(main);
+        else if(vista==='donaciones') renderDonaciones(main);
+        else if(vista==='settings') renderSettings(main);
+        else if(vista==='seguridad') renderSeguridad(main);
+    };
+
+    // RESUMEN
+    const renderInicio = (main) => {
+        const nombre = perfilData.displayName||perfilData.nombre||perfilData.empresa||'Donante';
+        const tipo = perfilData.tipo||'persona';
+        const pend = misDonaciones.filter(d=>esPendiente(d.estado)).length;
+        const recib = misDonaciones.filter(d=>(d.estado||'').toLowerCase().includes('recibido')||(d.estado||'').toLowerCase().includes('entregado')).length;
+        const foto = perfilData.fotoBase64;
+
+        main.innerHTML = `
+            <div class="ph-header">
+                <div class="ph-top">
+                    <div class="ph-avatar">${foto?`<img src="${foto}">`:`<span>${nombre[0].toUpperCase()}</span>`}</div>
+                    <div class="ph-info">
+                        <h2>${nombre}</h2>
+                        <p>${currentUser.email}</p>
+                        <div class="ph-tags">
+                            <span class="tag tag-yellow">${tipo==='empresa'?'🏢 Empresa':'👤 Persona Natural'}</span>
+                            ${perfilData.dui?`<span class="tag tag-gray">DUI: ${perfilData.dui}</span>`:''}
+                            ${perfilData.nit?`<span class="tag tag-gray">NIT: ${perfilData.nit}</span>`:''}
+                            ${perfilData.telefono?`<span class="tag tag-gray">📞 ${perfilData.telefono}</span>`:''}
+                        </div>
+                    </div>
+                    <button onclick="irADonar()" style="margin-left:auto;background:var(--yellow);color:#111;border:none;padding:11px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px;flex-shrink:0;">
+                        <i class="fas fa-box-open"></i> Hacer Donación
+                    </button>
+                </div>
+                <div class="ph-stats">
+                    <div class="ph-stat"><div class="num">${misDonaciones.length}</div><div class="lbl">Total donaciones</div></div>
+                    <div class="ph-stat"><div class="num" style="color:#fbbf24;">${pend}</div><div class="lbl">Pendientes de entrega</div></div>
+                    <div class="ph-stat"><div class="num" style="color:#34d399;">${recib}</div><div class="lbl">Completadas</div></div>
+                </div>
+            </div>
+
+            ${pend>0?`<div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#fbbf24;display:flex;gap:10px;align-items:center;">
+                <i class="fas fa-clock" style="flex-shrink:0;"></i>
+                <span>Tienes <b>${pend}</b> donación${pend>1?'es':''} pendiente${pend>1?'s':''} de entrega. Cuando ya hayas entregado los alimentos, haz clic en <b>"Ya entregué"</b> en cada donación.</span>
+            </div>`:''}
+
+            <div class="sec-hdr"><i class="fas fa-clock"></i> Últimas Donaciones</div>
+            ${misDonaciones.length===0
+                ?`<div class="empty"><i class="fas fa-box-open"></i><p>Aún no has realizado donaciones.</p><br>
+                  <button onclick="irADonar()" style="background:var(--yellow);color:#111;border:none;padding:10px 20px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:8px;">Hacer mi primera donación</button></div>`
+                :misDonaciones.slice(0,4).sort((a,b)=>new Date(b.fecha||0)-new Date(a.fecha||0)).map(d=>renderDonCard(d)).join('')
+            }
+            ${misDonaciones.length>4?`<button onclick="cambiarVista('donaciones')" style="background:transparent;color:var(--yellow);border:1px solid rgba(245,166,35,0.3);padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;margin-top:4px;">Ver todas las donaciones →</button>`:''}
+        `;
+    };
+
+    // DONACIONES
+    const renderDonaciones = (main) => {
+        const pend = misDonaciones.filter(d=>esPendiente(d.estado)).length;
+        const recib = misDonaciones.filter(d=>!esPendiente(d.estado)).length;
+        main.innerHTML = `
+            <div class="sec-hdr"><i class="fas fa-history"></i> Historial de Donaciones</div>
+            <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+                <button class="filter-btn active" id="fTodas" onclick="filtrarDons('todas',this)">Todas (${misDonaciones.length})</button>
+                <button class="filter-btn" id="fPend" onclick="filtrarDons('pendiente',this)">⏳ Pendientes (${pend})</button>
+                <button class="filter-btn" id="fRecib" onclick="filtrarDons('entregado',this)">✅ Completadas (${recib})</button>
+            </div>
+            <div id="donLista">
+                ${misDonaciones.length===0
+                    ?`<div class="empty"><i class="fas fa-box-open"></i><p>No hay donaciones registradas.</p></div>`
+                    :misDonaciones.sort((a,b)=>new Date(b.fecha||0)-new Date(a.fecha||0)).map(d=>renderDonCard(d)).join('')
+                }
+            </div>`;
+    };
+
+    window.filtrarDons = (filtro, btn) => {
+        document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+        if(btn) btn.classList.add('active');
+        const lista = document.getElementById('donLista');
+        let filtradas = misDonaciones;
+        if(filtro==='pendiente') filtradas = misDonaciones.filter(d=>esPendiente(d.estado));
+        else if(filtro==='entregado') filtradas = misDonaciones.filter(d=>!esPendiente(d.estado)&&d.estado);
+        lista.innerHTML = filtradas.length===0
+            ?`<div class="empty"><i class="fas fa-search"></i><p>No hay donaciones con ese filtro.</p></div>`
+            :filtradas.sort((a,b)=>new Date(b.fecha||0)-new Date(a.fecha||0)).map(d=>renderDonCard(d)).join('');
+    };
+
+    // SETTINGS
+    const renderSettings = (main) => {
+        const nombre = perfilData.displayName||perfilData.nombre||perfilData.empresa||'';
+        const tipo = perfilData.tipo||'persona';
+        const foto = perfilData.fotoBase64;
+        main.innerHTML = `
+            <div class="sec-hdr"><i class="fas fa-user-cog"></i> Configuración del Perfil</div>
+            <div class="settings-card">
+                <h4><i class="fas fa-camera"></i> Foto de Perfil</h4>
+                <div class="foto-area" onclick="document.getElementById('fotoInput').click()">
+                    ${foto?`<img src="${foto}" class="foto-preview">`:`<i class="fas fa-user-circle" style="font-size:60px;color:var(--muted);margin-bottom:10px;display:block;"></i>`}
+                    <p style="font-size:13px;color:var(--muted);">Haz clic para subir tu foto</p>
+                    <span style="font-size:11px;color:#4b5563;">JPG, PNG — máx 2MB</span>
+                </div>
+                <button class="btn-save" onclick="guardarFoto()"><i class="fas fa-save" style="margin-right:6px;"></i>Guardar Foto</button>
+            </div>
+            <div class="settings-card">
+                <h4><i class="fas fa-id-card"></i> Datos ${tipo==='empresa'?'Empresariales':'Personales'}</h4>
+                <div class="f-group">
+                    <label class="f-label">Correo electrónico</label>
+                    <input type="text" class="f-input" value="${currentUser.email}" readonly>
+                    <p class="f-hint">El correo no puede modificarse.</p>
+                </div>
+                ${tipo==='persona'?`
+                <div class="f-row">
+                    <div class="f-group">
+                        <label class="f-label">Nombre completo</label>
+                        <input type="text" id="edit_nombre" class="f-input" value="${perfilData.nombre||nombre}" maxlength="80">
+                    </div>
+                    <div class="f-group">
+                        <label class="f-label">DUI</label>
+                        <input type="text" id="edit_dui" class="f-input" value="${perfilData.dui||''}" maxlength="10" oninput="fmtDUI(this)">
+                    </div>
+                </div>
+                <div class="f-group">
+                    <label class="f-label">Teléfono</label>
+                    <input type="text" id="edit_tel" class="f-input" value="${perfilData.telefono||''}" maxlength="9" oninput="fmtTel(this)">
+                </div>`:`
+                <div class="f-row">
+                    <div class="f-group">
+                        <label class="f-label">Nombre de empresa</label>
+                        <input type="text" id="edit_empresa" class="f-input" value="${perfilData.empresa||nombre}" maxlength="100">
+                    </div>
+                    <div class="f-group">
+                        <label class="f-label">NIT</label>
+                        <input type="text" id="edit_nit" class="f-input" value="${perfilData.nit||''}" maxlength="17">
+                    </div>
+                </div>
+                <div class="f-row">
+                    <div class="f-group">
+                        <label class="f-label">Representante legal</label>
+                        <input type="text" id="edit_rep" class="f-input" value="${perfilData.representante||''}" maxlength="80">
+                    </div>
+                    <div class="f-group">
+                        <label class="f-label">Teléfono corporativo</label>
+                        <input type="text" id="edit_tel" class="f-input" value="${perfilData.telefono||''}" maxlength="9" oninput="fmtTel(this)">
+                    </div>
+                </div>`}
+                <button class="btn-save" onclick="guardarDatos()"><i class="fas fa-save" style="margin-right:6px;"></i>Guardar Cambios</button>
+            </div>`;
+    };
+
+    // SEGURIDAD
+    const renderSeguridad = (main) => {
+        main.innerHTML = `
+            <div class="sec-hdr"><i class="fas fa-shield-alt"></i> Seguridad</div>
+            <div class="settings-card">
+                <h4><i class="fas fa-key"></i> Cambiar Contraseña</h4>
+                <div class="f-group">
+                    <label class="f-label">Contraseña actual</label>
+                    <div class="pass-wrap">
+                        <input type="password" id="passActual" class="f-input" placeholder="Tu contraseña actual">
+                        <button class="pass-toggle" onclick="tgl('passActual',this)"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="f-row">
+                    <div class="f-group">
+                        <label class="f-label">Nueva contraseña</label>
+                        <div class="pass-wrap">
+                            <input type="password" id="passNueva" class="f-input" placeholder="Mínimo 6 caracteres" maxlength="50">
+                            <button class="pass-toggle" onclick="tgl('passNueva',this)"><i class="fas fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="f-group">
+                        <label class="f-label">Confirmar nueva contraseña</label>
+                        <div class="pass-wrap">
+                            <input type="password" id="passConfirm" class="f-input" placeholder="Repite la contraseña" maxlength="50">
+                            <button class="pass-toggle" onclick="tgl('passConfirm',this)"><i class="fas fa-eye"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-save" onclick="cambiarPassword()"><i class="fas fa-lock" style="margin-right:6px;"></i>Actualizar Contraseña</button>
+            </div>
+            <div class="settings-card" style="border-color:rgba(239,68,68,0.2);">
+                <h4 style="color:#f87171;"><i class="fas fa-triangle-exclamation"></i> Zona de Peligro</h4>
+                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Al cerrar sesión deberás volver a iniciar con tu correo y contraseña.</p>
+                <button class="btn-danger" onclick="cerrarSesion()"><i class="fas fa-sign-out-alt" style="margin-right:6px;"></i>Cerrar Sesión</button>
+            </div>`;
+    };
+
+    // ACCIONES
+    window.previewFoto = (input) => {
+        const file = input.files[0];
+        if(!file) return;
+        if(file.size>2*1024*1024) return Swal.fire({icon:'warning',title:'Imagen muy grande',text:'Máximo 2MB.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            fotoBase64 = e.target.result;
+            const area = document.querySelector('.foto-area');
+            if(area) area.innerHTML=`<img src="${fotoBase64}" class="foto-preview"><p style="font-size:13px;color:var(--muted);">Foto seleccionada — guarda para aplicar.</p>`;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    window.guardarFoto = async () => {
+        if(!fotoBase64) return Swal.fire({icon:'warning',title:'Selecciona una foto primero',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+        try {
+            await updateDoc(doc(db,'donantes',currentUser.uid),{fotoBase64});
+            perfilData.fotoBase64 = fotoBase64;
+            document.getElementById('sideAvatar').innerHTML=`<img src="${fotoBase64}">`;
+            Swal.fire({icon:'success',title:'¡Foto actualizada!',timer:1500,showConfirmButton:false,background:'#1f2937',color:'#fff'});
+        } catch(e){ Swal.fire({icon:'error',title:'Error al guardar',background:'#1f2937',color:'#fff'}); }
+    };
+
+    window.guardarDatos = async () => {
+        const tipo = perfilData.tipo||'persona';
+        let datos = {};
+        if(tipo==='persona'){
+            const nombre = document.getElementById('edit_nombre')?.value.trim();
+            const dui = document.getElementById('edit_dui')?.value.trim();
+            const tel = document.getElementById('edit_tel')?.value.trim();
+            if(!nombre) return Swal.fire({icon:'warning',title:'El nombre es obligatorio',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            if(dui&&!/^\d{8}-\d$/.test(dui)) return Swal.fire({icon:'warning',title:'DUI inválido',text:'Formato: 00000000-0',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            datos={nombre,displayName:nombre,dui:dui||'',telefono:tel||''};
+        } else {
+            const empresa = document.getElementById('edit_empresa')?.value.trim();
+            const nit = document.getElementById('edit_nit')?.value.trim();
+            const rep = document.getElementById('edit_rep')?.value.trim();
+            const tel = document.getElementById('edit_tel')?.value.trim();
+            if(!empresa) return Swal.fire({icon:'warning',title:'El nombre es obligatorio',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            datos={empresa,displayName:empresa,nit:nit||'',representante:rep||'',telefono:tel||''};
+        }
+        try {
+            await updateDoc(doc(db,'donantes',currentUser.uid),datos);
+            perfilData={...perfilData,...datos};
+            document.getElementById('sideName').innerText=datos.displayName||'Donante';
+            Swal.fire({icon:'success',title:'¡Datos actualizados!',timer:1500,showConfirmButton:false,background:'#1f2937',color:'#fff'});
+        } catch(e){ Swal.fire({icon:'error',title:'Error al guardar',background:'#1f2937',color:'#fff'}); }
+    };
+
+    window.cambiarPassword = async () => {
+        const actual=document.getElementById('passActual')?.value;
+        const nueva=document.getElementById('passNueva')?.value;
+        const confirm=document.getElementById('passConfirm')?.value;
+        if(!actual||!nueva||!confirm) return Swal.fire({icon:'warning',title:'Completa todos los campos',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+        if(nueva.length<6) return Swal.fire({icon:'warning',title:'Contraseña muy corta',text:'Mínimo 6 caracteres.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+        if(nueva!==confirm) return Swal.fire({icon:'error',title:'Las contraseñas no coinciden',background:'#1f2937',color:'#fff'});
+        try {
+            const cred=EmailAuthProvider.credential(currentUser.email,actual);
+            await reauthenticateWithCredential(currentUser,cred);
+            await updatePassword(currentUser,nueva);
+            Swal.fire({icon:'success',title:'¡Contraseña actualizada!',timer:2000,showConfirmButton:false,background:'#1f2937',color:'#fff'});
+        } catch(e){
+            let msg='Error al cambiar contraseña.';
+            if(e.code==='auth/wrong-password') msg='La contraseña actual es incorrecta.';
+            Swal.fire({icon:'error',title:'Error',text:msg,background:'#1f2937',color:'#fff'});
+        }
+    };
+
+    window.fmtDUI=(input)=>{let v=input.value.replace(/[^0-9]/g,'');if(v.length>8)v=v.slice(0,8)+'-'+v.slice(8,9);input.value=v.slice(0,10);};
+    window.fmtTel=(input)=>{let v=input.value.replace(/[^0-9]/g,'');if(v.length>4)v=v.slice(0,4)+'-'+v.slice(4,8);input.value=v.slice(0,9);};
+    window.tgl=(id,btn)=>{const el=document.getElementById(id);const shown=el.type==='text';el.type=shown?'password':'text';btn.innerHTML=shown?'<i class="fas fa-eye"></i>':'<i class="fas fa-eye-slash"></i>';};
+</script>
+</body>
+</html>

@@ -2,164 +2,531 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Inventario Alimentos | DonAlimento</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario | DonAlimento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        :root { --bg: #0e1b2b; --card: #1a2f44; --accent: #00e676; }
-        body { background: var(--bg); color: white; font-family: 'Inter', sans-serif; }
-        .card-c { background: var(--card); border: none; border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
-        .btn-a { background: var(--accent); color: #0e1b2b; font-weight: 700; border: none; transition: 0.3s; }
-        .btn-a:hover { background: #00c868; transform: scale(1.02); }
-        .form-control { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; }
-        .form-control:focus { background: rgba(255,255,255,0.1); color: white; border-color: var(--accent); box-shadow: none; }
+        :root{--yellow:#f5a623;--dark:#0a0a0a;--dark2:#111827;--dark3:#1f2937;--border:rgba(255,255,255,0.08);--muted:#9ca3af;--green:#10b981;--red:#ef4444;--orange:#f59e0b;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:var(--dark2);color:white;min-height:100vh;}
+        .topbar{background:var(--dark);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;}
+        .topbar-logo{font-size:16px;font-weight:800;}
+        .topbar-logo span{color:var(--yellow);}
+        .topbar-logo small{color:var(--muted);font-weight:400;font-size:13px;margin-left:4px;}
+        .btn-back{background:transparent;color:var(--muted);border:1px solid var(--border);padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;text-decoration:none;transition:all 0.2s;cursor:pointer;}
+        .btn-back:hover{color:white;border-color:rgba(255,255,255,0.3);}
+        .btn-export{background:var(--dark3);color:white;border:1px solid var(--border);padding:8px 16px;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+        .btn-export:hover{border-color:var(--yellow);color:var(--yellow);}
+        .layout{display:flex;min-height:calc(100vh - 57px);}
+        .sidebar{width:220px;background:var(--dark);border-right:1px solid var(--border);padding:20px 0;flex-shrink:0;}
+        .sidebar-section{padding:0 12px;margin-bottom:8px;}
+        .sidebar-label{font-size:10px;font-weight:700;color:#4b5563;text-transform:uppercase;letter-spacing:1.5px;padding:0 8px;margin-bottom:6px;}
+        .nav-item{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:8px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;}
+        .nav-item i{width:15px;text-align:center;font-size:12px;}
+        .nav-item:hover{background:rgba(255,255,255,0.05);color:white;}
+        .nav-item.active{background:rgba(245,166,35,0.15);color:var(--yellow);}
+        .nav-item.active i{color:var(--yellow);}
+        .main{flex:1;padding:28px;overflow:auto;}
+        .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+        .stat-card{background:var(--dark3);border:1px solid var(--border);border-radius:12px;padding:18px 20px;}
+        .stat-card .s-label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:6px;}
+        .stat-card .s-val{font-size:26px;font-weight:800;margin-bottom:2px;}
+        .stat-card .s-sub{font-size:11px;color:var(--muted);}
+        .stat-card .s-icon{float:right;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-top:-4px;}
+        .alertas-box{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:12px;padding:16px 20px;margin-bottom:24px;display:none;}
+        .alertas-box h4{font-size:13px;font-weight:700;color:#fca5a5;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+        .alerta-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(239,68,68,0.06);border-radius:8px;margin-bottom:6px;font-size:12.5px;}
+        .alerta-item:last-child{margin-bottom:0;}
+        .alerta-nombre{color:#fca5a5;font-weight:600;}
+        .alerta-dias{color:#f87171;font-size:11px;}
+        .filters-row{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
+        .search-box{flex:1;min-width:200px;position:relative;}
+        .search-box input{width:100%;background:var(--dark3);border:1px solid var(--border);color:white;border-radius:8px;padding:9px 14px 9px 36px;font-size:13px;font-family:'Inter',sans-serif;}
+        .search-box input:focus{outline:none;border-color:var(--yellow);}
+        .search-box input::placeholder{color:#4b5563;}
+        .search-box i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#4b5563;font-size:13px;}
+        .filter-select{background:var(--dark3);border:1px solid var(--border);color:white;border-radius:8px;padding:9px 14px;font-size:12.5px;font-family:'Inter',sans-serif;cursor:pointer;}
+        .filter-select:focus{outline:none;border-color:var(--yellow);}
+        .filter-select option{background:var(--dark3);}
+        .table-card{background:var(--dark3);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+        .table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+        .table-header h3{font-size:14px;font-weight:700;}
+        .table-header span{font-size:12px;color:var(--muted);}
+        .table-wrap{overflow-x:auto;}
+        table{width:100%;border-collapse:collapse;}
+        th{padding:11px 16px;text-align:left;font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--border);white-space:nowrap;}
+        td{padding:13px 16px;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle;}
+        tr:last-child td{border-bottom:none;}
+        tr:hover td{background:rgba(255,255,255,0.02);}
+        .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+        .badge-green{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.25);}
+        .badge-red{background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.25);}
+        .badge-orange{background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.25);}
+        .badge-blue{background:rgba(59,130,246,0.15);color:#93c5fd;border:1px solid rgba(59,130,246,0.25);}
+        .badge-gray{background:rgba(107,114,128,0.15);color:#9ca3af;border:1px solid rgba(107,114,128,0.25);}
+        .stock-bar{width:80px;height:5px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;margin-top:4px;}
+        .stock-bar-fill{height:100%;border-radius:3px;}
+        .cod-donante{font-family:monospace;font-size:11px;background:rgba(245,166,35,0.1);color:var(--yellow);border:1px solid rgba(245,166,35,0.2);padding:2px 7px;border-radius:4px;}
+        .cod-vacio{font-size:11px;background:rgba(107,114,128,0.1);color:#6b7280;border:1px solid rgba(107,114,128,0.2);padding:2px 7px;border-radius:4px;font-style:italic;}
+        .btn-action{width:28px;height:28px;border-radius:6px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.15s;}
+        .btn-edit{background:rgba(59,130,246,0.15);color:#93c5fd;}
+        .btn-edit:hover{background:rgba(59,130,246,0.3);}
+        .btn-del{background:rgba(239,68,68,0.15);color:#f87171;}
+        .btn-del:hover{background:rgba(239,68,68,0.3);}
+        .btn-ver{background:rgba(16,185,129,0.15);color:#34d399;}
+        .btn-ver:hover{background:rgba(16,185,129,0.3);}
+        .empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+        .empty-state i{font-size:40px;margin-bottom:14px;display:block;opacity:0.4;}
+        .loading{text-align:center;padding:40px;color:var(--muted);}
+        .peps-label{font-size:10px;background:rgba(245,166,35,0.15);color:var(--yellow);border:1px solid rgba(245,166,35,0.2);border-radius:4px;padding:2px 7px;font-weight:700;}
+        .lote-row{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+        .lote-info{font-size:12.5px;}
+        .lote-fecha{font-size:11px;color:var(--muted);margin-top:2px;}
+        .info-banner{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:#93c5fd;display:flex;gap:10px;align-items:center;}
+        .info-banner i{flex-shrink:0;}
+        @media(max-width:768px){.sidebar{display:none;}.stats-grid{grid-template-columns:repeat(2,1fr);}.filters-row{flex-direction:column;}}
     </style>
 </head>
-<body class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold text-success"><i class="fas fa-apple-whole me-2"></i> Gestión de Alimentos</h2>
-        <a href="../index.html" class="btn btn-outline-light"><i class="fas fa-arrow-left me-2"></i> Volver al Menú</a>
-    </div>
+<body>
 
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card-c">
-                <h5 id="t" class="mb-4">Nuevo Producto</h5>
-                <form id="f">
-                    <input type="hidden" id="id">
-                    
-                    <label class="small text-muted">Nombre del Alimento</label>
-                    <input type="text" id="c1" class="form-control mb-3" placeholder="Ej. Arroz..." required>
-                    
-                    <label class="small text-muted">Cantidad / Detalle</label>
-                    <input type="text" id="c2" class="form-control mb-3" placeholder="Ej. 5 libras" required>
-                    
-                    <label class="small text-muted">Fecha de Vencimiento</label>
-                    <input type="date" id="fe" class="form-control mb-3">
-                    
-                    <button type="submit" class="btn btn-a w-100 py-2">Guardar Producto</button>
-                </form>
+<div class="topbar">
+    <div class="topbar-logo">Don<span>Alimento</span><small>/ Inventario</small></div>
+    <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn-export" onclick="exportarCSV()">
+            <i class="fas fa-file-csv"></i> Exportar CSV
+        </button>
+        <a href="../index.html" class="btn-back">
+            <i class="fas fa-arrow-left" style="margin-right:5px;"></i>Menú
+        </a>
+    </div>
+</div>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-label">Vistas</div>
+            <button class="nav-item active" onclick="cambiarVista('inventario')">
+                <i class="fas fa-boxes-stacked"></i> Inventario
+            </button>
+            <button class="nav-item" onclick="cambiarVista('alertas')">
+                <i class="fas fa-bell"></i> Alertas
+                <span id="alertBadge" style="margin-left:auto;background:rgba(239,68,68,0.2);color:#f87171;border-radius:10px;padding:1px 7px;font-size:10px;display:none;"></span>
+            </button>
+            <button class="nav-item" onclick="cambiarVista('peps')">
+                <i class="fas fa-rotate-right"></i> Cola PEPS
+            </button>
+        </div>
+        <div class="sidebar-section" style="margin-top:16px;">
+            <div class="sidebar-label">Accesos</div>
+            <button class="nav-item" onclick="location.href='../crud_donacion/index.html'">
+                <i class="fas fa-hand-holding-dollar"></i> Donaciones
+            </button>
+            <button class="nav-item" onclick="location.href='../crud_beneficiario/index.html'">
+                <i class="fas fa-users"></i> Beneficiarios
+            </button>
+            <button class="nav-item" onclick="location.href='../crud_entregas/index.html'">
+                <i class="fas fa-truck"></i> Entregas
+            </button>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <div class="alertas-box" id="alertasBox">
+            <h4><i class="fas fa-triangle-exclamation"></i> Alimentos próximos a vencer — Prioridad PEPS</h4>
+            <div id="alertasLista"></div>
+        </div>
+
+        <div class="info-banner">
+            <i class="fas fa-info-circle"></i>
+            <span>El inventario se actualiza automáticamente cuando un donante registra una donación. Los alimentos se acumulan por tipo usando el método <strong>PEPS</strong>.</span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="s-icon" style="background:rgba(16,185,129,0.15);"><i class="fas fa-boxes-stacked" style="color:#34d399;"></i></div>
+                <div class="s-label">Total Productos</div>
+                <div class="s-val" id="statTotal">0</div>
+                <div class="s-sub">tipos de alimento</div>
+            </div>
+            <div class="stat-card">
+                <div class="s-icon" style="background:rgba(245,166,35,0.15);"><i class="fas fa-triangle-exclamation" style="color:var(--yellow);"></i></div>
+                <div class="s-label">Próximos a Vencer</div>
+                <div class="s-val" style="color:var(--orange);" id="statVencer">0</div>
+                <div class="s-sub">en los próximos 7 días</div>
+            </div>
+            <div class="stat-card">
+                <div class="s-icon" style="background:rgba(239,68,68,0.15);"><i class="fas fa-ban" style="color:#f87171;"></i></div>
+                <div class="s-label">Vencidos</div>
+                <div class="s-val" style="color:var(--red);" id="statVencidos">0</div>
+                <div class="s-sub">requieren eliminación</div>
+            </div>
+            <div class="stat-card">
+                <div class="s-icon" style="background:rgba(59,130,246,0.15);"><i class="fas fa-hand-holding-dollar" style="color:#93c5fd;"></i></div>
+                <div class="s-label">Donantes Activos</div>
+                <div class="s-val" id="statDonantes">0</div>
+                <div class="s-sub">con stock en inventario</div>
             </div>
         </div>
 
-        <div class="col-md-8">
-            <div class="card-c">
-                <div class="table-responsive">
-                    <table class="table table-dark table-hover align-middle text-center">
-                        <thead>
-                            <tr>
-                                <th>Alimento / Detalle</th>
-                                <th>Vencimiento</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="L"></tbody>
-                    </table>
-                </div>
+        <div class="filters-row">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Buscar alimento, donante o código..." oninput="filtrarTabla()">
+            </div>
+            <select class="filter-select" id="filterEstado" onchange="filtrarTabla()">
+                <option value="">Todos los estados</option>
+                <option value="normal">Vigente</option>
+                <option value="proximo">Próximo a vencer</option>
+                <option value="vencido">Vencido</option>
+            </select>
+            <select class="filter-select" id="filterCat" onchange="filtrarTabla()">
+                <option value="">Todas las categorías</option>
+            </select>
+        </div>
+
+        <!-- INVENTARIO -->
+        <div class="table-card" id="vistaInventario">
+            <div class="table-header">
+                <h3><i class="fas fa-boxes-stacked" style="color:var(--yellow);margin-right:8px;"></i>Control de Inventario</h3>
+                <span id="tablaCount">Cargando...</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Stock Total</th>
+                            <th>Código Donante</th>
+                            <th>Donado Por</th>
+                            <th>Vencimiento</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaBody">
+                        <tr><td colspan="8"><div class="loading"><i class="fas fa-spinner fa-spin" style="font-size:20px;margin-bottom:8px;display:block;"></i>Cargando inventario...</div></td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
-    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <!-- ALERTAS -->
+        <div class="table-card" id="vistaAlertas" style="display:none;">
+            <div class="table-header">
+                <h3><i class="fas fa-bell" style="color:#f87171;margin-right:8px;"></i>Alertas de Vencimiento</h3>
+                <span>Productos que requieren atención inmediata</span>
+            </div>
+            <div id="alertasContent" style="padding:20px;"></div>
+        </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, addDoc, doc, deleteDoc, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        <!-- PEPS -->
+        <div class="table-card" id="vistaPeps" style="display:none;">
+            <div class="table-header">
+                <h3><i class="fas fa-rotate-right" style="color:var(--yellow);margin-right:8px;"></i>Cola PEPS — Primero en Entrar, Primero en Salir</h3>
+                <span>Orden de entrega recomendado</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Prioridad</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Código Donante</th>
+                            <th>Fecha Ingreso</th>
+                            <th>Vencimiento</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pepsTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
-            authDomain: "donalimento-23129.firebaseapp.com",
-            projectId: "donalimento-23129",
-            storageBucket: "donalimento-23129.firebasestorage.app",
-            messagingSenderId: "928691999801",
-            appId: "1:928691999801:web:0ed2c217164f0a48b269e8"
-        };
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, doc, deleteDoc, updateDoc, getDocs }
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        const db = getFirestore(initializeApp(firebaseConfig));
-        const col = "alimentos"; // Usamos la colección con todos los registros
+    const db = getFirestore(initializeApp({
+        apiKey:"AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+        authDomain:"donalimento-23129.firebaseapp.com",
+        projectId:"donalimento-23129",
+        storageBucket:"donalimento-23129.firebasestorage.app",
+        messagingSenderId:"928691999801",
+        appId:"1:928691999801:web:0ed2c217164f0a48b269e8"
+    }));
 
-        // --- LECTURA DE DATOS PARA LA TABLA ---
-        onSnapshot(collection(db, col), (s) => {
-            const lista = document.getElementById('L');
-            lista.innerHTML = '';
-            s.forEach(d => {
-                const r = d.data();
-                
-                // MAPEADO SEGÚN TUS CAPTURAS DE FIREBASE
-                const n = r.nombre || "Sin nombre";
-                // Buscamos en 'cantidad', si no en 'descripcion', si no en campos viejos
-                const c = r.cantidad || r.descripcion || r.c2 || "Sin detalle";
-                // Buscamos en 'fecha', si no en 'fecha_caducidad', si no en campos viejos
-                const f = r.fecha || r.fecha_caducidad || r.fe || "---";
+    let todosLosItems = [];
 
-                lista.innerHTML += `<tr>
-                    <td><b class="text-success text-capitalize">${n}</b><br><small class="text-muted">${c}</small></td>
-                    <td>${f}</td>
-                    <td>
-                        <div class="btn-group">
-                            <button onclick="editR('${d.id}')" class="btn btn-sm btn-outline-info"><i class="fas fa-edit"></i></button>
-                            <button onclick="delR('${d.id}')" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
-                        </div>
-                    </td>
-                </tr>`;
-            });
+    const calcEstado = (fechaStr) => {
+        if(!fechaStr) return {label:'Sin fecha',cls:'badge-gray',dias:null};
+        const hoy = new Date(); hoy.setHours(0,0,0,0);
+        const venc = new Date(fechaStr+'T00:00:00');
+        const dias = Math.floor((venc-hoy)/(1000*60*60*24));
+        if(dias < 0) return {label:'Vencido',cls:'badge-red',dias};
+        if(dias <= 7) return {label:`Vence en ${dias}d`,cls:'badge-orange',dias};
+        if(dias <= 30) return {label:`${dias} días`,cls:'badge-blue',dias};
+        return {label:'Normal',cls:'badge-green',dias};
+    };
+
+    const buildCategoriasFilter = (items) => {
+        const cats = [...new Set(items.map(i=>i.categoria||'Sin categoría').filter(Boolean))];
+        const sel = document.getElementById('filterCat');
+        const current = sel.value;
+        sel.innerHTML = '<option value="">Todas las categorías</option>';
+        cats.forEach(c => sel.innerHTML += `<option value="${c}">${c}</option>`);
+        sel.value = current;
+    };
+
+    const renderTabla = (items) => {
+        const tbody = document.getElementById('tablaBody');
+        document.getElementById('tablaCount').innerText = `${items.length} producto${items.length!==1?'s':''}`;
+
+        if(items.length===0){
+            tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <p>No hay productos en el inventario.<br><small style="font-size:12px;color:#4b5563;">Los alimentos aparecen automáticamente cuando se registra una donación.</small></p>
+            </div></td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = items.map(item => {
+            const est = calcEstado(item.fecha);
+            const nombre = item.nombre || 'Sin nombre';
+            const cat = item.categoria || '—';
+            const cant = item.cantidad || '0';
+            // Mostrar código donante — puede estar en varios campos
+            const codDon = item.codigo_referencia || item.donacion || item.codigo_donante || null;
+            const donante = item.donado_por || item.donante || '—';
+            const fecha = item.fecha || '—';
+            const barColor = est.cls==='badge-red'?'#ef4444':est.cls==='badge-orange'?'#f59e0b':'#10b981';
+
+            return `<tr>
+                <td>
+                    <div style="font-weight:600;font-size:13.5px;">${nombre}</div>
+                    ${item.notas?`<div style="font-size:11px;color:var(--muted);margin-top:2px;">${item.notas}</div>`:''}
+                </td>
+                <td><span style="font-size:12px;color:var(--muted);">${cat}</span></td>
+                <td>
+                    <div style="font-weight:700;color:white;">${cant}</div>
+                    <div class="stock-bar">
+                        <div class="stock-bar-fill" style="width:${Math.min(parseFloat(cant)||0,100)}%;background:${barColor};"></div>
+                    </div>
+                </td>
+                <td>
+                    ${codDon
+                        ? `<span class="cod-donante">${codDon}</span>`
+                        : `<span class="cod-vacio">Sin código</span>`
+                    }
+                </td>
+                <td style="font-size:12.5px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${donante}">${donante}</td>
+                <td style="font-size:12.5px;font-family:monospace;">${fecha}</td>
+                <td><span class="badge ${est.cls}"><i class="fas fa-circle" style="font-size:6px;"></i>${est.label}</span></td>
+                <td>
+                    <div style="display:flex;gap:5px;">
+                        <button class="btn-action btn-ver" onclick="verDetalle('${item._id}')" title="Ver detalle"><i class="fas fa-eye"></i></button>
+                        <button class="btn-action btn-del" onclick="eliminarProducto('${item._id}')" title="Eliminar"><i class="fas fa-trash"></i></button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    };
+
+    const renderAlertas = (items) => {
+        const hoy = new Date(); hoy.setHours(0,0,0,0);
+        const criticos = items.filter(i => {
+            if(!i.fecha) return false;
+            const d = Math.floor((new Date(i.fecha+'T00:00:00')-hoy)/(1000*60*60*24));
+            return d <= 7;
+        }).sort((a,b) => new Date(a.fecha) - new Date(b.fecha));
+
+        const badge = document.getElementById('alertBadge');
+        const alertasBox = document.getElementById('alertasBox');
+        const alertasLista = document.getElementById('alertasLista');
+
+        const proximos = criticos.filter(i => {
+            const d = Math.floor((new Date(i.fecha+'T00:00:00')-hoy)/(1000*60*60*24));
+            return d >= 0 && d <= 7;
         });
+        const vencidos = criticos.filter(i => new Date(i.fecha+'T00:00:00') < hoy);
 
-        // --- GUARDAR O ACTUALIZAR ---
-        document.getElementById('f').onsubmit = async (e) => {
-            e.preventDefault();
-            const idVal = document.getElementById('id').value;
-            
-            // Guardamos con los nombres de campo que ya funcionan en tu Firebase
-            const datos = {
-                nombre: document.getElementById('c1').value,
-                cantidad: document.getElementById('c2').value,
-                fecha: document.getElementById('fe').value
-            };
+        document.getElementById('statVencer').innerText = proximos.length;
+        document.getElementById('statVencidos').innerText = vencidos.length;
 
-            try {
-                if(idVal === "") {
-                    await addDoc(collection(db, col), datos);
-                } else {
-                    await updateDoc(doc(db, col, idVal), datos);
-                }
-                document.getElementById('f').reset();
-                document.getElementById('id').value = "";
-                document.getElementById('t').innerText = "Nuevo Producto";
-                Swal.fire({ icon: 'success', title: '¡Inventario Actualizado!', background: '#1a2f44', color: '#fff', timer: 1500, showConfirmButton: false });
-            } catch (error) {
-                console.error("Error al guardar:", error);
+        if(criticos.length > 0){
+            badge.innerText = criticos.length;
+            badge.style.display = 'inline';
+            alertasBox.style.display = 'block';
+            alertasLista.innerHTML = criticos.map(i => {
+                const dias = Math.floor((new Date(i.fecha+'T00:00:00')-hoy)/(1000*60*60*24));
+                const msg = dias < 0 ? `Vencido hace ${Math.abs(dias)} días` : dias === 0 ? 'Vence HOY' : `Vence en ${dias} días`;
+                const codDon = i.codigo_referencia || i.donacion || i.codigo_donante || 'Sin código';
+                return `<div class="alerta-item">
+                    <div>
+                        <div class="alerta-nombre">${i.nombre} — ${i.cantidad}</div>
+                        <div class="alerta-dias">${msg} · Donante: ${i.donado_por||'—'} · <span class="cod-donante" style="font-size:10px;">${codDon}</span></div>
+                    </div>
+                    <button style="background:rgba(239,68,68,0.2);color:#f87171;border:1px solid rgba(239,68,68,0.3);padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;" onclick="eliminarProducto('${i._id}')">
+                        <i class="fas fa-trash" style="margin-right:4px;"></i>Eliminar
+                    </button>
+                </div>`;
+            }).join('');
+        } else {
+            badge.style.display = 'none';
+            alertasBox.style.display = 'none';
+        }
+
+        const content = document.getElementById('alertasContent');
+        if(criticos.length===0){
+            content.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle" style="color:#34d399;opacity:1;"></i><p style="color:#34d399;">¡Todo en orden! No hay alimentos próximos a vencer.</p></div>';
+        } else {
+            content.innerHTML = criticos.map(i => {
+                const dias = Math.floor((new Date(i.fecha+'T00:00:00')-hoy)/(1000*60*60*24));
+                const msg = dias < 0 ? `⛔ Vencido hace ${Math.abs(dias)} días` : dias === 0 ? '🔴 Vence HOY' : `⚠️ Vence en ${dias} días`;
+                const color = dias < 0 ? '#f87171' : dias <= 2 ? '#f87171' : '#fbbf24';
+                const codDon = i.codigo_referencia || i.donacion || i.codigo_donante || 'Sin código';
+                return `<div class="lote-row" style="border-color:${color}33;">
+                    <div class="lote-info">
+                        <div style="font-weight:700;font-size:14px;">${i.nombre}</div>
+                        <div class="lote-fecha">Cantidad: ${i.cantidad} · Categoría: ${i.categoria||'—'}</div>
+                        <div class="lote-fecha">Donante: ${i.donado_por||'—'} · <span class="cod-donante">${codDon}</span></div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="color:${color};font-weight:700;font-size:13px;">${msg}</div>
+                        <div style="font-size:11px;color:var(--muted);margin-top:3px;">Vence: ${i.fecha}</div>
+                        <button class="btn-action btn-del" style="margin-top:6px;" onclick="eliminarProducto('${i._id}')"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+    };
+
+    const renderPEPS = (items) => {
+        const ordenados = [...items].filter(i=>i.fecha).sort((a,b)=>new Date(a.fecha_ingreso||a.fecha)-new Date(b.fecha_ingreso||b.fecha));
+        const tbody = document.getElementById('pepsTbody');
+        if(ordenados.length===0){
+            tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="fas fa-rotate-right"></i><p>No hay productos con fecha registrada.</p></div></td></tr>`;
+            return;
+        }
+        tbody.innerHTML = ordenados.map((item,idx) => {
+            const est = calcEstado(item.fecha);
+            const codDon = item.codigo_referencia || item.donacion || item.codigo_donante || null;
+            return `<tr>
+                <td>${idx===0?'<span class="peps-label">1° SALIR</span>':`<span style="font-size:11px;color:var(--muted);">${idx+1}°</span>`}</td>
+                <td style="font-weight:600;">${item.nombre}</td>
+                <td>${item.cantidad}</td>
+                <td>${codDon?`<span class="cod-donante">${codDon}</span>`:'<span class="cod-vacio">Sin código</span>'}</td>
+                <td style="font-size:12px;font-family:monospace;">${item.fecha_ingreso?new Date(item.fecha_ingreso).toLocaleDateString('es-SV'):'—'}</td>
+                <td style="font-size:12px;font-family:monospace;">${item.fecha}</td>
+                <td><span class="badge ${est.cls}">${est.label}</span></td>
+            </tr>`;
+        }).join('');
+    };
+
+    onSnapshot(collection(db,'alimentos'), (snap) => {
+        todosLosItems = snap.docs.map(d=>({_id:d.id,...d.data()}));
+        const donantes = new Set(todosLosItems.map(i=>i.codigo_referencia||i.donacion||i.codigo_donante).filter(Boolean));
+        document.getElementById('statTotal').innerText = todosLosItems.length;
+        document.getElementById('statDonantes').innerText = donantes.size;
+        buildCategoriasFilter(todosLosItems);
+        filtrarTabla();
+        renderAlertas(todosLosItems);
+        renderPEPS(todosLosItems);
+    });
+
+    window.filtrarTabla = () => {
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        const est = document.getElementById('filterEstado').value;
+        const cat = document.getElementById('filterCat').value;
+        const hoy = new Date(); hoy.setHours(0,0,0,0);
+
+        const filtrados = todosLosItems.filter(item => {
+            const codDon = (item.codigo_referencia||item.donacion||item.codigo_donante||'').toLowerCase();
+            const matchQ = !q ||
+                (item.nombre||'').toLowerCase().includes(q) ||
+                (item.donado_por||'').toLowerCase().includes(q) ||
+                codDon.includes(q) ||
+                (item.categoria||'').toLowerCase().includes(q);
+            const matchCat = !cat || item.categoria===cat;
+            let matchEst = true;
+            if(est && item.fecha){
+                const dias = Math.floor((new Date(item.fecha+'T00:00:00')-hoy)/(1000*60*60*24));
+                if(est==='normal') matchEst = dias > 7;
+                if(est==='proximo') matchEst = dias >= 0 && dias <= 7;
+                if(est==='vencido') matchEst = dias < 0;
             }
-        };
+            return matchQ && matchCat && matchEst;
+        });
+        renderTabla(filtrados);
+    };
 
-        // --- EDITAR ---
-        window.editR = async (id) => {
-            const s = await getDoc(doc(db, col, id));
-            const r = s.data();
-            document.getElementById('c1').value = r.nombre || "";
-            document.getElementById('c2').value = r.cantidad || r.descripcion || "";
-            document.getElementById('fe').value = r.fecha || r.fecha_caducidad || "";
-            document.getElementById('id').value = id;
-            document.getElementById('t').innerText = "Editando Producto";
-        };
+    window.cambiarVista = (vista) => {
+        ['vistaInventario','vistaAlertas','vistaPeps'].forEach(v=>document.getElementById(v).style.display='none');
+        document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+        if(vista==='inventario'){document.getElementById('vistaInventario').style.display='block';document.querySelectorAll('.nav-item')[0].classList.add('active');}
+        else if(vista==='alertas'){document.getElementById('vistaAlertas').style.display='block';document.querySelectorAll('.nav-item')[1].classList.add('active');}
+        else if(vista==='peps'){document.getElementById('vistaPeps').style.display='block';document.querySelectorAll('.nav-item')[2].classList.add('active');}
+    };
 
-        // --- ELIMINAR ---
-        window.delR = async (id) => {
-            const result = await Swal.fire({
-                title: '¿Eliminar alimento?',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#00e676',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Sí, borrar',
-                background: '#1a2f44',
-                color: '#fff'
-            });
-            if (result.isConfirmed) {
-                await deleteDoc(doc(db, col, id));
-            }
-        };
-    </script>
+    window.verDetalle = (id) => {
+        const item = todosLosItems.find(i=>i._id===id);
+        if(!item) return;
+        const est = calcEstado(item.fecha);
+        const codDon = item.codigo_referencia||item.donacion||item.codigo_donante||'Sin código';
+        Swal.fire({
+            title:`<span style="font-size:18px;">${item.nombre}</span>`,
+            html:`<div style="text-align:left;font-size:13px;line-height:1.9;">
+                <p><strong>Categoría:</strong> ${item.categoria||'—'}</p>
+                <p><strong>Cantidad:</strong> ${item.cantidad}</p>
+                <p><strong>Fecha vencimiento:</strong> ${item.fecha||'—'}</p>
+                <p><strong>Estado:</strong> <span style="color:${est.cls==='badge-red'?'#f87171':est.cls==='badge-orange'?'#fbbf24':'#34d399'}">${est.label}</span></p>
+                <hr style="border-color:rgba(255,255,255,0.1);margin:10px 0;">
+                <p><strong>Código donante:</strong> <span style="font-family:monospace;color:#f5a623;">${codDon}</span></p>
+                <p><strong>Donado por:</strong> ${item.donado_por||'—'}</p>
+                <p><strong>Notas:</strong> ${item.notas||'Sin notas'}</p>
+                <p><strong>Fecha ingreso:</strong> ${item.fecha_ingreso?new Date(item.fecha_ingreso).toLocaleDateString('es-SV'):'—'}</p>
+            </div>`,
+            background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623',confirmButtonText:'Cerrar'
+        });
+    };
+
+    window.eliminarProducto = async (id) => {
+        const item = todosLosItems.find(i=>i._id===id);
+        const result = await Swal.fire({
+            title:`¿Eliminar "${item?.nombre||'este producto'}"?`,
+            text:'Esta acción no se puede deshacer.',
+            icon:'warning',showCancelButton:true,
+            confirmButtonColor:'#ef4444',cancelButtonText:'Cancelar',
+            confirmButtonText:'Sí, eliminar',background:'#1f2937',color:'#fff'
+        });
+        if(result.isConfirmed){
+            await deleteDoc(doc(db,'alimentos',id));
+            Swal.fire({icon:'success',title:'Eliminado',timer:1200,showConfirmButton:false,background:'#1f2937',color:'#fff'});
+        }
+    };
+
+    window.exportarCSV = () => {
+        const headers = ['Nombre','Categoría','Cantidad','Código Donante','Donado Por','Vencimiento','Estado'];
+        const hoy = new Date(); hoy.setHours(0,0,0,0);
+        const rows = todosLosItems.map(i => {
+            const est = calcEstado(i.fecha);
+            const codDon = i.codigo_referencia||i.donacion||i.codigo_donante||'';
+            return [i.nombre,i.categoria||'',i.cantidad,codDon,i.donado_por||'',i.fecha||'',est.label].map(v=>`"${v}"`).join(',');
+        });
+        const csv = [headers.join(','),...rows].join('\n');
+        const blob = new Blob([csv],{type:'text/csv'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `inventario_${new Date().toLocaleDateString('es-SV').replace(/\//g,'-')}.csv`;
+        a.click();
+    };
+</script>
 </body>
 </html>

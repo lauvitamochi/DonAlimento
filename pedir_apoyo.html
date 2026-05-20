@@ -3,133 +3,603 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DonAlimento | Solicitar Apoyo</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Solicitar Apoyo | DonAlimento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        body { background: #0e1b2b; color: white; min-height: 100vh; font-family: sans-serif; padding: 20px; }
-        .card-custom { background: #1a2f44; border-radius: 15px; padding: 30px; width: 100%; max-width: 480px; border: 1px solid #ffc107; margin: 0 auto; }
-        .form-control { background: #0e1b2b; border: 1px solid #333; color: white; margin-bottom: 15px; }
-        .form-control:focus { background: #0e1b2b; color: white; border-color: #ffc107; box-shadow: none; }
-        .alimento-item { background: rgba(255,193,7,0.1); border: 1px solid rgba(255,193,7,0.3); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.2s; }
-        .alimento-item:hover { background: rgba(255,193,7,0.2); }
-        .alimento-item input { accent-color: #ffc107; width: 18px; height: 18px; }
-        .alimento-item span { color: white; }
-        .btn-inicio { position: fixed; top: 15px; right: 15px; }
+        :root {
+            --yellow:#f5a623; --yellow-d:#d4891a;
+            --dark:#0a0a0a; --dark2:#111827; --dark3:#1f2937;
+            --border:rgba(255,255,255,0.1); --muted:#9ca3af;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:var(--dark);color:white;min-height:100vh;}
+
+        .navbar{display:flex;justify-content:space-between;align-items:center;padding:16px 40px;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+        .nav-logo{font-family:'Dancing Script',cursive;font-size:24px;color:white;}
+        .nav-logo span{color:var(--yellow);}
+        .btn-back{background:transparent;color:rgba(255,255,255,0.7);border:1px solid var(--border);padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;text-decoration:none;transition:all 0.2s;}
+        .btn-back:hover{color:white;border-color:rgba(255,255,255,0.4);}
+
+        .page-wrap{max-width:780px;margin:0 auto;padding:48px 24px 80px;}
+        .page-title{font-family:'Dancing Script',cursive;font-size:42px;margin-bottom:8px;}
+        .page-title span{color:var(--yellow);}
+        .page-sub{color:var(--muted);font-size:14px;margin-bottom:40px;line-height:1.6;}
+
+        .form-card{background:var(--dark2);border:1px solid var(--border);border-radius:16px;padding:32px;margin-bottom:20px;}
+        .form-card h4{font-size:15px;font-weight:700;margin-bottom:20px;color:var(--yellow);display:flex;align-items:center;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+
+        .f-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+        .f-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+        .f-group{margin-bottom:16px;}
+        .f-label{font-size:12.5px;font-weight:600;color:#d1d5db;margin-bottom:6px;display:block;}
+        .f-label .req{color:var(--yellow);}
+        .f-hint{font-size:11px;color:var(--muted);margin-top:4px;}
+        .f-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);color:white;border-radius:8px;padding:10px 14px;font-family:'Inter',sans-serif;font-size:13.5px;transition:border 0.2s;}
+        .f-input:focus{outline:none;border-color:var(--yellow);}
+        .f-input::placeholder{color:#6b7280;}
+        .f-input.error{border-color:#ef4444;}
+        .f-select{width:100%;background:var(--dark3);border:1px solid rgba(255,255,255,0.15);color:white;border-radius:8px;padding:10px 14px;font-family:'Inter',sans-serif;font-size:13.5px;cursor:pointer;transition:border 0.2s;}
+        .f-select:focus{outline:none;border-color:var(--yellow);}
+        .f-select option{background:var(--dark3);}
+
+        /* COUNTER INPUT */
+        .input-wrap{position:relative;}
+        .input-counter{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);pointer-events:none;background:var(--dark3);padding:2px 5px;border-radius:4px;}
+
+        /* ITEMS */
+        .cat-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+        .btn-add-item{background:rgba(245,166,35,0.15);color:var(--yellow);border:1px solid rgba(245,166,35,0.3);padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+        .btn-add-item:hover{background:rgba(245,166,35,0.25);}
+
+        .item-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:12px;}
+        .item-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+        .item-num{font-size:11px;font-weight:700;color:var(--yellow);text-transform:uppercase;letter-spacing:1px;}
+        .btn-remove{background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3);width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+        .btn-remove:hover{background:rgba(239,68,68,0.3);}
+
+        .cat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+        .prod-row{display:grid;grid-template-columns:2fr 1fr;gap:12px;}
+
+        /* LIMITE BADGE */
+        .limit-badge{font-size:10px;background:rgba(245,166,35,0.15);color:var(--yellow);border:1px solid rgba(245,166,35,0.3);border-radius:12px;padding:2px 8px;margin-left:6px;font-weight:600;}
+
+        /* RESUMEN */
+        .items-resumen{background:rgba(245,166,35,0.06);border:1px solid rgba(245,166,35,0.15);border-radius:10px;padding:14px 18px;margin-bottom:20px;display:none;}
+        .items-resumen h6{font-size:12px;font-weight:700;color:var(--yellow);margin-bottom:8px;}
+        .resumen-list{list-style:none;padding:0;}
+        .resumen-list li{font-size:12px;color:#d1d5db;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;gap:6px;}
+        .resumen-list li:last-child{border:none;}
+
+        /* CERT */
+        .cert-box{background:rgba(245,166,35,0.06);border:1px solid rgba(245,166,35,0.2);border-radius:10px;padding:18px 20px;margin-bottom:14px;}
+        .cert-check{display:flex;align-items:flex-start;gap:12px;cursor:pointer;}
+        .cert-check input{width:18px;height:18px;accent-color:var(--yellow);flex-shrink:0;margin-top:2px;}
+        .cert-check span{font-size:13px;color:#d1d5db;line-height:1.6;}
+
+        /* ALERT BOX */
+        .alert-box{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#fca5a5;display:flex;gap:10px;align-items:flex-start;}
+        .alert-box i{color:#ef4444;margin-top:2px;flex-shrink:0;}
+
+        .info-box{background:rgba(245,166,35,0.06);border:1px solid rgba(245,166,35,0.2);border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#d1d5db;display:flex;gap:10px;align-items:flex-start;}
+        .info-box i{color:var(--yellow);margin-top:2px;flex-shrink:0;}
+
+        .btn-submit{width:100%;background:var(--yellow);color:#111;border:none;padding:15px;border-radius:10px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;}
+        .btn-submit:hover{background:var(--yellow-d);}
+
+        @media(max-width:600px){
+            .f-row,.f-row-3,.cat-row,.prod-row{grid-template-columns:1fr;}
+            .page-wrap{padding:32px 16px 60px;}
+            .navbar{padding:14px 16px;}
+        }
     </style>
 </head>
 <body>
 
-    <a href="index.html" class="btn btn-outline-light btn-sm btn-inicio">
-        <i class="fas fa-home me-1"></i> Inicio
+<nav class="navbar">
+    <div class="nav-logo">Don<span>Alimento</span></div>
+    <a href="index.html" class="btn-back">
+        <i class="fas fa-arrow-left" style="margin-right:6px;"></i>Volver al Inicio
     </a>
+</nav>
 
-    <div class="text-center mt-4 mb-3">
-        <h2 style="color: #ffc107;"><i class="fas fa-hand-holding-heart me-2"></i>Solicitar Apoyo</h2>
-        <p class="text-muted small">Completa el formulario y recibirás un código de seguimiento</p>
+<div class="page-wrap">
+    <div class="page-title">Solicitar <span>Apoyo</span></div>
+    <p class="page-sub">Completa el formulario para recibir apoyo alimentario. Se te asignará un código de seguimiento único. Recuerda guardarlo.</p>
+
+    <div class="alert-box">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>Solo puedes solicitar apoyo el día de hoy. No se permiten fechas anteriores ni futuras. El código que recibirás debes <strong>guardarlo</strong> — es el único medio para rastrear tu solicitud.</span>
     </div>
 
-    <div class="card-custom shadow-lg">
-        <label class="small text-warning">Nombre completo</label>
-        <input type="text" id="nom" class="form-control" placeholder="Ej. María García">
+    <!-- PASO 1: DATOS PERSONALES -->
+    <div class="form-card">
+        <h4><i class="fas fa-id-card"></i> Tus Datos Personales</h4>
 
-        <label class="small text-warning">Comunidad / Ubicación</label>
-        <input type="text" id="com" class="form-control" placeholder="Ej. Cantón El Rosario">
-
-        <label class="small text-warning mb-2 d-block">
-            Alimentos disponibles <small class="text-muted">(selecciona los que necesitas)</small>
-        </label>
-        <div id="listaAlimentos" class="mb-3">
-            <div class="text-muted small text-center py-2">
-                <div class="spinner-border spinner-border-sm text-warning"></div> Cargando alimentos...
+        <div class="f-row">
+            <div class="f-group">
+                <label class="f-label">Nombre completo <span class="req">*</span></label>
+                <div class="input-wrap">
+                    <input type="text" id="s_nombre" class="f-input"
+                           placeholder="Ej. María García López"
+                           maxlength="80"
+                           oninput="countInput(this,'s_nombre_c',80)">
+                    <span class="input-counter" id="s_nombre_c">0/80</span>
+                </div>
+                <p class="f-hint">Solo letras y espacios. Nombre completo como en tu DUI.</p>
+            </div>
+            <div class="f-group">
+                <label class="f-label">DUI <span class="req">*</span></label>
+                <div class="input-wrap">
+                    <input type="text" id="s_dui" class="f-input"
+                           placeholder="00000000-0" maxlength="10"
+                           oninput="formatDUI(this)"
+                           style="letter-spacing:1.5px;font-family:monospace;">
+                    <span class="input-counter" id="s_dui_c">0/10</span>
+                </div>
+                <p class="f-hint">Formato: 00000000-0 (8 dígitos, guión, 1 dígito)</p>
             </div>
         </div>
 
-        <button class="btn btn-warning w-100 fw-bold py-2 mt-2" onclick="registrar()">
-            <i class="fas fa-ticket-alt me-2"></i>GENERAR TICKET
-        </button>
+        <div class="f-row">
+            <div class="f-group">
+                <label class="f-label">Número de contacto <span class="req">*</span></label>
+                <div class="input-wrap">
+                    <input type="text" id="s_tel" class="f-input"
+                           placeholder="Ej. 7654-3210" maxlength="9"
+                           oninput="formatTel(this,'s_tel_c')">
+                    <span class="input-counter" id="s_tel_c">0/9</span>
+                </div>
+                <p class="f-hint">8 dígitos. Formato: 0000-0000</p>
+            </div>
+            <div class="f-group">
+                <label class="f-label">Comunidad / Ubicación <span class="req">*</span></label>
+                <div class="input-wrap">
+                    <input type="text" id="s_comunidad" class="f-input"
+                           placeholder="Ej. Cantón El Rosario" maxlength="100"
+                           oninput="countInput(this,'s_com_c',100)">
+                    <span class="input-counter" id="s_com_c">0/100</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="f-group" style="margin-bottom:0;">
+            <label class="f-label">Fecha de solicitud <span class="req">*</span></label>
+            <input type="date" id="s_fecha" class="f-input"
+                   style="max-width:220px;color:var(--yellow);font-weight:600;">
+            <p class="f-hint">Solo puedes seleccionar el día de hoy.</p>
+        </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, doc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    <!-- PASO 2: ALIMENTOS -->
+    <div class="form-card">
+        <h4><i class="fas fa-shopping-basket"></i> Alimentos que Necesitas</h4>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
-            authDomain: "donalimento-23129.firebaseapp.com",
-            projectId: "donalimento-23129",
-            appId: "1:928691999801:web:0ed2c217164f0a48b269e8"
-        };
-        const db = getFirestore(initializeApp(firebaseConfig));
+        <div class="info-box">
+            <i class="fas fa-info-circle"></i>
+            <span>Selecciona la categoría, subcategoría y producto que necesitas. Indica la cantidad respetando los límites establecidos. Puedes agregar varios alimentos.</span>
+        </div>
 
-        // Cargar alimentos
-        const listaDiv = document.getElementById('listaAlimentos');
-        try {
-            const snapAl = await getDocs(collection(db, "alimentos"));
-            if (snapAl.empty) {
-                listaDiv.innerHTML = '<p class="text-muted small text-center">No hay alimentos registrados aún.</p>';
-            } else {
-                listaDiv.innerHTML = '';
-                snapAl.forEach(d => {
-                    const a = d.data();
-                    const nombre = a.nombre || 'Sin nombre';
-                    const cantidad = a.cantidad || '';
-                    listaDiv.innerHTML += `
-                        <label class="alimento-item">
-                            <input type="checkbox" value="${nombre}" class="chk-alimento">
-                            <span><b>${nombre}</b>${cantidad ? ` <small class="text-muted">— ${cantidad}</small>` : ''}</span>
-                        </label>`;
-                });
+        <div class="cat-header">
+            <span style="font-size:13px;color:var(--muted);">Elige cada alimento que necesitas</span>
+            <button class="btn-add-item" onclick="agregarItemApoyo()">
+                <i class="fas fa-plus"></i> Agregar otro alimento
+            </button>
+        </div>
+
+        <div id="s_items"></div>
+
+        <div class="items-resumen" id="s_resumen">
+            <h6><i class="fas fa-list-check" style="margin-right:5px;"></i>Alimentos seleccionados</h6>
+            <ul class="resumen-list" id="s_resumen_list"></ul>
+        </div>
+    </div>
+
+    <!-- CERT -->
+    <div class="form-card">
+        <h4><i class="fas fa-file-signature"></i> Declaración</h4>
+        <div class="cert-box">
+            <label class="cert-check">
+                <input type="checkbox" id="s_cert">
+                <span>Declaro que la información proporcionada es <strong>verdadera y correcta</strong>. Entiendo que el código que recibiré es el único medio para rastrear mi solicitud y que debo <strong>guardarlo inmediatamente</strong>.</span>
+            </label>
+        </div>
+    </div>
+
+    <button class="btn-submit" onclick="registrarSolicitud()">
+        <i class="fas fa-hand-holding-heart"></i> Generar mi Código de Apoyo
+    </button>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, setDoc }
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const db = getFirestore(initializeApp({
+        apiKey: "AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+        authDomain: "donalimento-23129.firebaseapp.com",
+        projectId: "donalimento-23129",
+        storageBucket: "donalimento-23129.firebasestorage.app",
+        messagingSenderId: "928691999801",
+        appId: "1:928691999801:web:0ed2c217164f0a48b269e8"
+    }));
+
+    // Solo hoy en el calendario
+    const hoyISO = new Date().toISOString().split('T')[0];
+    const campoFecha = document.getElementById('s_fecha');
+    campoFecha.value = hoyISO;
+    campoFecha.min = hoyISO;
+    campoFecha.max = hoyISO;
+
+    // CATEGORÍAS (igual que en donación)
+    const CATEGORIAS = {
+        "🥖 Abarrotes y Alimentos Básicos": {
+            subcats: {
+                "Arroz y Legumbres": {items:["Arroz blanco","Arroz integral","Frijoles negros","Frijoles rojos","Lentejas","Garbanzos","Arvejas"],max:10,unidad:"kg"},
+                "Pastas y Salsas": {items:["Espaguetis","Fideos","Macarrones","Salsa de tomate","Pesto"],max:5,unidad:"paquetes"},
+                "Aceites y Condimentos": {items:["Aceite vegetal","Aceite de oliva","Vinagre","Sal","Pimienta","Especias"],max:3,unidad:"unidades"},
+                "Harinas y Repostería": {items:["Harina de trigo","Azúcar blanca","Levadura","Premezcla para pastel","Maicena"],max:5,unidad:"kg"}
             }
-        } catch(e) {
-            listaDiv.innerHTML = '<p class="text-muted small text-center">Error cargando alimentos.</p>';
+        },
+        "🥛 Lácteos y Refrigerados": {
+            subcats: {
+                "Leches y Bebidas Lácteas": {items:["Leche entera","Leche descremada","Leche deslactosada","Leche evaporada","Leche condensada"],max:6,unidad:"litros"},
+                "Quesos y Cremas": {items:["Queso fresco","Queso duro","Queso amarillo","Crema de leche","Requesón"],max:3,unidad:"unidades"},
+                "Yogures y Postres": {items:["Yogur natural","Yogur con frutas","Gelatina","Flan"],max:4,unidad:"unidades"},
+                "Mantequillas y Margarinas": {items:["Mantequilla con sal","Mantequilla sin sal","Margarina"],max:3,unidad:"unidades"}
+            }
+        },
+        "🥩 Carnes, Aves y Embutidos": {
+            subcats: {
+                "Carnes Rojas": {items:["Carne molida de res","Costillas de res","Carne de cerdo","Chuletas"],max:5,unidad:"kg"},
+                "Aves": {items:["Pollo entero","Pechugas de pollo","Alitas de pollo","Menudos"],max:5,unidad:"kg"},
+                "Embutidos y Jamones": {items:["Salchichas","Jamón","Salame","Tocino","Longaniza","Mortadela"],max:3,unidad:"paquetes"},
+                "Pescados y Mariscos": {items:["Filete de pescado","Camarones","Tilapia","Salmón"],max:3,unidad:"kg"}
+            }
+        },
+        "🥦 Frutas y Verduras": {
+            subcats: {
+                "Verduras y Hortalizas": {items:["Papas","Cebollas","Tomates","Lechugas","Zanahorias","Chiles","Elotes","Ejotes","Güisquil"],max:5,unidad:"kg"},
+                "Frutas Frescas": {items:["Bananos","Manzanas","Naranjas","Uvas","Piña","Sandía","Melón","Mango"],max:5,unidad:"kg"},
+                "Hierbas y Aromáticas": {items:["Cilantro","Perejil","Albahaca","Ajo","Jengibre"],max:3,unidad:"manojos"}
+            }
+        },
+        "🥫 Enlatados y Conservas": {
+            subcats: {
+                "Verduras Enlatadas": {items:["Elote dulce en lata","Guisantes en lata","Champiñones en lata","Vegetales mixtos"],max:4,unidad:"latas"},
+                "Atún y Sardinas": {items:["Atún en agua","Atún en aceite","Sardinas en salsa","Sardinas en aceite"],max:6,unidad:"latas"},
+                "Sopas y Cremas": {items:["Sopa instantánea de pollo","Sopa instantánea de res","Caldo concentrado","Crema de tomate"],max:5,unidad:"unidades"}
+            }
+        },
+        "☕ Desayuno y Meriendas": {
+            subcats: {
+                "Cereales y Avena": {items:["Hojuelas de maíz","Granola","Avena en hojuelas","Cereal de arroz"],max:3,unidad:"paquetes"},
+                "Café, Té y Chocolate": {items:["Café molido","Café instantáneo","Té en bolsas","Chocolate en polvo"],max:3,unidad:"unidades"},
+                "Panadería y Bollería": {items:["Pan de caja","Pan dulce","Tortillas de harina","Pan integral"],max:3,unidad:"paquetes"},
+                "Galletas y Snacks": {items:["Galletas dulces","Galletas saladas","Papas fritas","Platanitos"],max:4,unidad:"paquetes"}
+            }
+        },
+        "🥤 Bebidas": {
+            subcats: {
+                "Jugos y Refrescos": {items:["Jugo de naranja","Jugo de manzana","Néctar de frutas","Refresco"],max:6,unidad:"litros"},
+                "Aguas": {items:["Agua mineral","Agua purificada","Agua saborizada"],max:6,unidad:"litros"}
+            }
+        },
+        "🧊 Congelados": {
+            subcats: {
+                "Comidas Listas": {items:["Pizza congelada","Nuggets de pollo","Papas fritas congeladas"],max:3,unidad:"unidades"},
+                "Helados y Postres": {items:["Helado de vainilla","Helado de chocolate","Paletas de fruta"],max:3,unidad:"unidades"}
+            }
         }
+    };
 
-        window.registrar = async () => {
-            const n = document.getElementById('nom').value.trim();
-            const c = document.getElementById('com').value.trim();
-            if (!n || !c) return Swal.fire("Error", "Llena nombre y comunidad", "error");
+    const buildCatOpts = () => {
+        let o = '<option value="">-- Selecciona categoría --</option>';
+        Object.keys(CATEGORIAS).forEach(c => o += `<option value="${c}">${c}</option>`);
+        return o;
+    };
 
-            const seleccionados = [...document.querySelectorAll('.chk-alimento:checked')].map(cb => cb.value);
-            const ticket = "DA-" + Math.random().toString(36).substr(2, 5).toUpperCase();
+    const buildSubOpts = (cat) => {
+        if(!cat||!CATEGORIAS[cat]) return '<option value="">-- Elige categoría primero --</option>';
+        let o = '<option value="">-- Selecciona subcategoría --</option>';
+        Object.keys(CATEGORIAS[cat].subcats).forEach(s => o += `<option value="${s}">${s}</option>`);
+        return o;
+    };
 
-            try {
-                // ✅ Solo guardamos en solicitudes_apoyo (el panel de beneficiarios ya la lee de ahí)
-                await setDoc(doc(db, "solicitudes_apoyo", ticket), {
-                    beneficiario: n,
-                    nombre: n,
-                    comunidad: c,
-                    ubicacion: c,
-                    codigo: ticket,
-                    estado: "Pendiente",
-                    alimentos_solicitados: seleccionados,
-                    fecha: new Date().toLocaleDateString('es-SV')
-                });
+    const buildProdOpts = (cat, sub) => {
+        if(!cat||!sub||!CATEGORIAS[cat]?.subcats[sub])
+            return '<option value="">-- Elige subcategoría primero --</option>';
+        const {items, max, unidad} = CATEGORIAS[cat].subcats[sub];
+        let o = `<option value="">-- Selecciona producto --</option>`;
+        items.forEach(p => o += `<option value="${p}">${p}</option>`);
+        o += `<option value="__otro__">✏️ Otro</option>`;
+        return o;
+    };
 
-                Swal.fire({
-                    icon: 'success',
-                    title: '¡Registrado!',
-                    html: `
-                        <p>Bienvenido/a <b>${n}</b> 💚</p>
-                        <p class="text-muted small">Tu código de seguimiento:</p>
-                        <h2 style="color:#ffc107;letter-spacing:3px;font-family:monospace;">${ticket}</h2>
-                        <p class="text-muted small">Guárdalo para rastrear tu solicitud</p>
-                        ${seleccionados.length > 0 ? `<p class="small">Alimentos: <b>${seleccionados.join(', ')}</b></p>` : ''}
-                    `,
-                    background: '#1a2f44',
-                    color: '#fff',
-                    confirmButtonColor: '#ffc107'
-                });
+    const getLimite = (cat, sub) => {
+        if(!cat||!sub||!CATEGORIAS[cat]?.subcats[sub]) return {max:10,unidad:'unidades'};
+        return {max: CATEGORIAS[cat].subcats[sub].max, unidad: CATEGORIAS[cat].subcats[sub].unidad};
+    };
 
-                document.getElementById('nom').value = '';
-                document.getElementById('com').value = '';
-                document.querySelectorAll('.chk-alimento').forEach(cb => cb.checked = false);
+    let itemCount = 0;
 
-            } catch (e) {
-                Swal.fire("Error", "No se pudo guardar. Intenta de nuevo.", "error");
-            }
-        };
-    </script>
+    window.agregarItemApoyo = () => {
+        itemCount++;
+        const id = `sitem_${itemCount}`;
+        const cont = document.getElementById('s_items');
+        const num = cont.children.length + 1;
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.id = id;
+        div.innerHTML = `
+            <div class="item-card-header">
+                <span class="item-num">Alimento #${num}</span>
+                <button class="btn-remove" onclick="eliminarItemApoyo('${id}')">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+            <div class="cat-row">
+                <div class="f-group" style="margin:0;">
+                    <label class="f-label" style="font-size:11px;">Categoría <span class="req">*</span></label>
+                    <select class="f-select s-cat" onchange="onCatChangeApoyo(this,'${id}')">
+                        ${buildCatOpts()}
+                    </select>
+                </div>
+                <div class="f-group" style="margin:0;">
+                    <label class="f-label" style="font-size:11px;">Subcategoría <span class="req">*</span></label>
+                    <select class="f-select s-subcat" disabled onchange="onSubcatChangeApoyo(this,'${id}')">
+                        <option value="">-- Elige categoría primero --</option>
+                    </select>
+                </div>
+            </div>
+            <div class="prod-row" style="margin-top:10px;">
+                <div class="f-group" style="margin:0;">
+                    <label class="f-label" style="font-size:11px;">Producto <span class="req">*</span></label>
+                    <select class="f-select s-prod" disabled onchange="onProdChangeApoyo(this,'${id}')">
+                        <option value="">-- Elige subcategoría primero --</option>
+                    </select>
+                    <input type="text" class="f-input s-prod-manual"
+                           placeholder="Escribe el nombre del alimento"
+                           style="display:none;margin-top:6px;" maxlength="60">
+                </div>
+                <div class="f-group" style="margin:0;">
+                    <label class="f-label s-cant-label" style="font-size:11px;">
+                        Cantidad <span class="req">*</span>
+                        <span class="limit-badge s-limit-badge" style="display:none;"></span>
+                    </label>
+                    <div class="input-wrap">
+                        <input type="number" class="f-input s-cant"
+                               placeholder="0" min="1" max="10" value=""
+                               style="margin:0;" disabled
+                               oninput="validarCantidad(this)">
+                        <span class="input-counter s-unidad" style="font-size:10px;"></span>
+                    </div>
+                    <p class="f-hint s-cant-hint" style="font-size:10px;"></p>
+                </div>
+            </div>`;
+        cont.appendChild(div);
+        actualizarResumenApoyo();
+    };
+
+    window.eliminarItemApoyo = (id) => {
+        document.getElementById(id).remove();
+        document.querySelectorAll('#s_items .item-num').forEach((el,i) => {
+            el.innerText = `Alimento #${i+1}`;
+        });
+        actualizarResumenApoyo();
+    };
+
+    window.onCatChangeApoyo = (sel, id) => {
+        const card = document.getElementById(id);
+        const subSel = card.querySelector('.s-subcat');
+        const prodSel = card.querySelector('.s-prod');
+        const cantInput = card.querySelector('.s-cant');
+        subSel.innerHTML = buildSubOpts(sel.value);
+        subSel.disabled = !sel.value;
+        prodSel.innerHTML = '<option value="">-- Elige subcategoría primero --</option>';
+        prodSel.disabled = true;
+        cantInput.disabled = true;
+        card.querySelector('.s-prod-manual').style.display = 'none';
+        card.querySelector('.s-limit-badge').style.display = 'none';
+        actualizarResumenApoyo();
+    };
+
+    window.onSubcatChangeApoyo = (sel, id) => {
+        const card = document.getElementById(id);
+        const catSel = card.querySelector('.s-cat');
+        const prodSel = card.querySelector('.s-prod');
+        const cantInput = card.querySelector('.s-cant');
+        const limitBadge = card.querySelector('.s-limit-badge');
+        const unidadSpan = card.querySelector('.s-unidad');
+        const hintP = card.querySelector('.s-cant-hint');
+
+        prodSel.innerHTML = buildProdOpts(catSel.value, sel.value);
+        prodSel.disabled = !sel.value;
+
+        if(sel.value){
+            const {max, unidad} = getLimite(catSel.value, sel.value);
+            cantInput.max = max;
+            cantInput.placeholder = `1 - ${max}`;
+            cantInput.disabled = true; // se activa al elegir producto
+            limitBadge.innerText = `máx. ${max} ${unidad}`;
+            limitBadge.style.display = 'inline';
+            unidadSpan.innerText = unidad;
+            hintP.innerText = `Puedes solicitar hasta ${max} ${unidad}`;
+        }
+        actualizarResumenApoyo();
+    };
+
+    window.onProdChangeApoyo = (sel, id) => {
+        const card = document.getElementById(id);
+        const manual = card.querySelector('.s-prod-manual');
+        const cantInput = card.querySelector('.s-cant');
+        manual.style.display = sel.value === '__otro__' ? 'block' : 'none';
+        cantInput.disabled = !sel.value;
+        if(sel.value) cantInput.value = '';
+        actualizarResumenApoyo();
+    };
+
+    window.validarCantidad = (input) => {
+        const max = parseInt(input.max) || 10;
+        if(parseInt(input.value) > max){
+            input.value = max;
+            Swal.fire({
+                icon:'warning',
+                title:'Límite alcanzado',
+                text:`La cantidad máxima permitida para este producto es ${max}.`,
+                background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623',
+                timer:2500, timerProgressBar:true
+            });
+        }
+        if(parseInt(input.value) < 1) input.value = 1;
+        actualizarResumenApoyo();
+    };
+
+    const obtenerItemsApoyo = () => {
+        const items = [];
+        document.querySelectorAll('#s_items .item-card').forEach(card => {
+            const prodSel = card.querySelector('.s-prod');
+            const manual = card.querySelector('.s-prod-manual');
+            const nombre = prodSel.value === '__otro__'
+                ? manual.value.trim()
+                : prodSel.value;
+            const cant = card.querySelector('.s-cant').value;
+            const cat = card.querySelector('.s-cat').value;
+            const sub = card.querySelector('.s-subcat').value;
+            const unidad = card.querySelector('.s-unidad').innerText;
+            if(nombre && cant) items.push({nombre, cantidad: cant, unidad, cat, sub});
+        });
+        return items;
+    };
+
+    const actualizarResumenApoyo = () => {
+        const items = obtenerItemsApoyo();
+        const resumen = document.getElementById('s_resumen');
+        const lista = document.getElementById('s_resumen_list');
+        if(items.length===0){resumen.style.display='none';return;}
+        resumen.style.display='block';
+        lista.innerHTML = items.map(i =>
+            `<li><i class="fas fa-check" style="color:var(--yellow);font-size:10px;"></i> <strong>${i.nombre}</strong> — ${i.cantidad} ${i.unidad}</li>`
+        ).join('');
+    };
+
+    // Helpers campos
+    window.countInput = (input, counterId, max) => {
+        const len = input.value.length;
+        document.getElementById(counterId).innerText = `${len}/${max}`;
+    };
+
+    window.formatDUI = (input) => {
+        let val = input.value.replace(/[^0-9]/g,'');
+        if(val.length > 8) val = val.slice(0,8)+'-'+val.slice(8,9);
+        input.value = val.slice(0,10);
+        document.getElementById('s_dui_c').innerText = `${input.value.length}/10`;
+        const valid = /^\d{8}-\d$/.test(input.value);
+        input.classList.toggle('error', input.value.length>0 && !valid);
+    };
+
+    window.formatTel = (input, counterId) => {
+        let val = input.value.replace(/[^0-9]/g,'');
+        if(val.length > 4) val = val.slice(0,4)+'-'+val.slice(4,8);
+        input.value = val.slice(0,9);
+        document.getElementById(counterId).innerText = `${input.value.length}/9`;
+    };
+
+    window.registrarSolicitud = async () => {
+        const nombre = document.getElementById('s_nombre').value.trim();
+        const dui = document.getElementById('s_dui').value.trim();
+        const tel = document.getElementById('s_tel').value.trim();
+        const comunidad = document.getElementById('s_comunidad').value.trim();
+        const fecha = document.getElementById('s_fecha').value;
+
+        // Validar nombre
+        if(!nombre || nombre.length < 5)
+            return Swal.fire({icon:'warning',title:'Nombre inválido',text:'Ingresa tu nombre completo (mínimo 5 caracteres).',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+
+        // Validar DUI formato 00000000-0
+        if(!/^\d{8}-\d$/.test(dui))
+            return Swal.fire({icon:'warning',title:'DUI inválido',text:'El DUI debe tener el formato 00000000-0 (8 dígitos, guión, 1 dígito).',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+
+        // Validar teléfono formato 0000-0000
+        if(!/^\d{4}-\d{4}$/.test(tel))
+            return Swal.fire({icon:'warning',title:'Teléfono inválido',text:'El teléfono debe tener el formato 0000-0000.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+
+        if(!comunidad)
+            return Swal.fire({icon:'warning',title:'Falta la comunidad',text:'Ingresa tu comunidad o ubicación.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+
+        // Validar fecha = hoy
+        if(fecha !== hoyISO)
+            return Swal.fire({icon:'warning',title:'Fecha incorrecta',text:'Solo puedes registrar solicitudes con la fecha de hoy.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+
+        // Validar items
+        const items = obtenerItemsApoyo();
+        if(items.length===0)
+            return Swal.fire({icon:'warning',title:'Sin alimentos',text:'Agrega al menos un alimento que necesitas.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+
+        // Items sin cantidad
+        const sinCant = items.find(i => !i.cantidad || parseInt(i.cantidad)<1);
+        if(sinCant)
+            return Swal.fire({icon:'warning',title:'Cantidad inválida',text:`Ingresa una cantidad válida para "${sinCant.nombre}".`,background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+
+        if(!document.getElementById('s_cert').checked)
+            return Swal.fire({icon:'warning',title:'Declaración requerida',text:'Debes aceptar la declaración para continuar.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+
+        const ticket = "DA-" + Math.random().toString(36).substr(2,5).toUpperCase();
+
+        Swal.fire({title:'Registrando solicitud...',allowOutsideClick:false,
+            didOpen:()=>Swal.showLoading(),background:'#1f2937',color:'#fff'});
+
+        try {
+            await setDoc(doc(db,'solicitudes_apoyo',ticket),{
+                codigo: ticket,
+                beneficiario: nombre,
+                nombre: nombre,
+                dui: dui,
+                telefono: tel,
+                comunidad: comunidad,
+                ubicacion: comunidad,
+                alimentos_solicitados: items.map(i => `${i.nombre} (${i.cantidad} ${i.unidad})`),
+                items: items,
+                fecha: fecha,
+                estado: 'Pendiente',
+                fecha_registro: new Date().toISOString()
+            });
+
+            Swal.fire({
+                icon:'success',
+                title:'¡Solicitud Registrada!',
+                html:`
+                    <p style="margin-bottom:10px;">Hola <b>${nombre}</b>, tu solicitud fue recibida 💚</p>
+                    <p style="font-size:13px;color:#9ca3af;margin-bottom:8px;">Tu código de seguimiento es:</p>
+                    <div style="background:#111827;border:2px solid rgba(245,166,35,0.5);border-radius:12px;padding:16px 20px;margin-bottom:14px;">
+                        <span style="font-family:monospace;font-size:28px;font-weight:800;color:#f5a623;letter-spacing:5px;">${ticket}</span>
+                    </div>
+                    <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:12px;margin-bottom:12px;">
+                        <p style="font-size:13px;color:#fca5a5;font-weight:600;">
+                            ⚠️ IMPORTANTE: Copia este código ahora mismo.<br>
+                            No podrás recuperarlo si lo pierdes.
+                        </p>
+                    </div>
+                    <p style="font-size:12px;color:#9ca3af;">
+                        <strong>Alimentos solicitados:</strong><br>
+                        ${items.map(i=>`• ${i.nombre} — ${i.cantidad} ${i.unidad}`).join('<br>')}
+                    </p>
+                `,
+                background:'#1f2937',color:'#fff',
+                confirmButtonText:'✓ Ya copié mi código',
+                confirmButtonColor:'#f5a623',
+                allowOutsideClick: false
+            }).then(()=>location.reload());
+        } catch(e){
+            console.error(e);
+            Swal.fire({icon:'error',title:'Error',text:'No se pudo registrar. Intenta de nuevo.',background:'#1f2937',color:'#fff'});
+        }
+    };
+
+    // Agregar primer item automáticamente
+    window.agregarItemApoyo();
+</script>
 </body>
 </html>

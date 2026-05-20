@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Perfil | DonAlimento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root{--yellow:#f5a623;--dark:#0a0a0a;--dark2:#111827;--dark3:#1f2937;--border:rgba(255,255,255,0.1);--muted:#9ca3af;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:var(--dark);color:white;min-height:100vh;display:flex;flex-direction:column;}
+
+        .navbar{display:flex;justify-content:space-between;align-items:center;padding:16px 40px;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+        .nav-logo{font-family:'Dancing Script',cursive;font-size:24px;color:white;}
+        .nav-logo span{color:var(--yellow);}
+        .btn-link{color:var(--muted);text-decoration:none;font-size:13px;transition:color 0.2s;}
+        .btn-link:hover{color:white;}
+        .btn-link span{color:var(--yellow);font-weight:600;}
+
+        .page{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;
+            background:linear-gradient(to bottom,rgba(0,0,0,0.8) 0%,rgba(0,0,0,0.95) 100%),
+            url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1400&q=80') center/cover no-repeat;}
+
+        .card{background:var(--dark2);border:1px solid var(--border);border-radius:20px;padding:40px;width:100%;max-width:520px;}
+        .card-title{font-family:'Dancing Script',cursive;font-size:34px;margin-bottom:6px;}
+        .card-title span{color:var(--yellow);}
+        .card-sub{color:var(--muted);font-size:13.5px;margin-bottom:30px;line-height:1.6;}
+
+        .tipo-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+        .tipo-btn{background:var(--dark3);border:2px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;text-align:center;transition:all 0.2s;}
+        .tipo-btn:hover,.tipo-btn.sel{border-color:var(--yellow);background:rgba(245,166,35,0.08);}
+        .tipo-btn i{font-size:22px;color:var(--yellow);margin-bottom:8px;display:block;}
+        .tipo-btn span{font-size:13px;font-weight:600;display:block;}
+        .tipo-btn small{font-size:11px;color:var(--muted);}
+
+        .f-group{margin-bottom:14px;}
+        .f-label{font-size:12px;font-weight:600;color:#d1d5db;margin-bottom:5px;display:block;}
+        .f-label .req{color:var(--yellow);}
+        .f-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:white;border-radius:8px;padding:10px 14px;font-family:'Inter',sans-serif;font-size:13.5px;transition:border 0.2s;}
+        .f-input:focus{outline:none;border-color:var(--yellow);}
+        .f-input::placeholder{color:#6b7280;}
+        .f-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+        .f-hint{font-size:11px;color:var(--muted);margin-top:4px;}
+
+        .pass-wrap{position:relative;}
+        .pass-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;}
+
+        .section-divider{font-size:11px;font-weight:700;color:#4b5563;text-transform:uppercase;letter-spacing:1.5px;margin:20px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+
+        .campos-extra{display:none;}
+        .campos-extra.visible{display:block;}
+
+        .btn-submit{width:100%;background:var(--yellow);color:#111;border:none;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:background 0.2s;margin-top:6px;}
+        .btn-submit:hover{background:#d4891a;}
+        .btn-submit:disabled{opacity:0.6;cursor:not-allowed;}
+
+        .terms{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.6;}
+        .login-link{text-align:center;margin-top:20px;font-size:13px;color:var(--muted);}
+        .login-link a{color:var(--yellow);text-decoration:none;font-weight:600;}
+
+        .input-wrap{position:relative;}
+        .input-counter{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--muted);background:var(--dark3);padding:1px 5px;border-radius:3px;pointer-events:none;}
+
+        @media(max-width:540px){
+            .card{padding:28px 20px;}
+            .f-row,.tipo-row{grid-template-columns:1fr;}
+            .navbar{padding:14px 20px;}
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-logo">Don<span>Alimento</span></div>
+    <a href="index.html" class="btn-link">¿Ya tienes cuenta? <span>Inicia sesión</span></a>
+</nav>
+
+<div class="page">
+    <div class="card">
+        <div class="card-title">Crea tu <span>Perfil</span></div>
+        <p class="card-sub">Regístrate para gestionar tus donaciones, ver su estado y acceder a tu historial.</p>
+
+        <!-- TIPO DONANTE -->
+        <div class="tipo-row">
+            <div class="tipo-btn" id="tipoPer" onclick="selTipo('persona')">
+                <i class="fas fa-user"></i>
+                <span>Persona Natural</span>
+                <small>Donante individual</small>
+            </div>
+            <div class="tipo-btn" id="tipoEmp" onclick="selTipo('empresa')">
+                <i class="fas fa-building"></i>
+                <span>Empresa</span>
+                <small>Organización o empresa</small>
+            </div>
+        </div>
+
+        <input type="hidden" id="tipoSel" value="">
+
+        <!-- DATOS COMUNES -->
+        <div class="section-divider">Datos de acceso</div>
+        <div class="f-group">
+            <label class="f-label">Correo electrónico <span class="req">*</span></label>
+            <input type="email" id="r_email" class="f-input" placeholder="tu@correo.com">
+        </div>
+        <div class="f-row">
+            <div class="f-group">
+                <label class="f-label">Contraseña <span class="req">*</span></label>
+                <div class="pass-wrap">
+                    <input type="password" id="r_pass" class="f-input" placeholder="Mínimo 6 caracteres" maxlength="50">
+                    <button class="pass-toggle" onclick="togglePass('r_pass',this)" type="button"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+            <div class="f-group">
+                <label class="f-label">Confirmar contraseña <span class="req">*</span></label>
+                <div class="pass-wrap">
+                    <input type="password" id="r_pass2" class="f-input" placeholder="Repite la contraseña" maxlength="50">
+                    <button class="pass-toggle" onclick="togglePass('r_pass2',this)" type="button"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CAMPOS PERSONA -->
+        <div class="campos-extra" id="camposPersona">
+            <div class="section-divider">Datos personales</div>
+            <div class="f-row">
+                <div class="f-group">
+                    <label class="f-label">Nombre completo <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="text" id="r_nombre" class="f-input" placeholder="Ej. María García López" maxlength="80" oninput="cnt(this,'r_nom_c',80)">
+                        <span class="input-counter" id="r_nom_c">0/80</span>
+                    </div>
+                </div>
+                <div class="f-group">
+                    <label class="f-label">DUI <span class="req">*</span></label>
+                    <input type="text" id="r_dui" class="f-input" placeholder="00000000-0" maxlength="10" oninput="fmtDUI(this)" style="font-family:monospace;">
+                    <p class="f-hint">Formato: 00000000-0</p>
+                </div>
+            </div>
+            <div class="f-group">
+                <label class="f-label">Teléfono</label>
+                <input type="text" id="r_tel_p" class="f-input" placeholder="0000-0000" maxlength="9" oninput="fmtTel(this)">
+            </div>
+        </div>
+
+        <!-- CAMPOS EMPRESA -->
+        <div class="campos-extra" id="camposEmpresa">
+            <div class="section-divider">Datos empresariales</div>
+            <div class="f-row">
+                <div class="f-group">
+                    <label class="f-label">Nombre de la empresa <span class="req">*</span></label>
+                    <input type="text" id="r_empresa" class="f-input" placeholder="Ej. Súper Selectos S.A." maxlength="100">
+                </div>
+                <div class="f-group">
+                    <label class="f-label">NIT <span class="req">*</span></label>
+                    <input type="text" id="r_nit" class="f-input" placeholder="0614-123456-101-0" maxlength="17">
+                </div>
+            </div>
+            <div class="f-row">
+                <div class="f-group">
+                    <label class="f-label">Representante legal <span class="req">*</span></label>
+                    <input type="text" id="r_rep" class="f-input" placeholder="Nombre del representante" maxlength="80">
+                </div>
+                <div class="f-group">
+                    <label class="f-label">Teléfono corporativo</label>
+                    <input type="text" id="r_tel_e" class="f-input" placeholder="0000-0000" maxlength="9" oninput="fmtTel(this)">
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-submit" id="btnRegistrar" onclick="registrar()" disabled>
+            <i class="fas fa-user-plus" style="margin-right:7px;"></i>Crear mi Perfil
+        </button>
+        <p class="terms">Al registrarte aceptas que tus datos serán usados únicamente para la gestión de donaciones.</p>
+        <p class="login-link">¿Ya tienes perfil? <a href="donante_login.html">Inicia sesión aquí</a></p>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, updateProfile }
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc }
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const app = initializeApp({
+        apiKey:"AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+        authDomain:"donalimento-23129.firebaseapp.com",
+        projectId:"donalimento-23129",
+        storageBucket:"donalimento-23129.firebasestorage.app",
+        messagingSenderId:"928691999801",
+        appId:"1:928691999801:web:0ed2c217164f0a48b269e8"
+    });
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    window.selTipo = (tipo) => {
+        document.getElementById('tipoSel').value = tipo;
+        document.querySelectorAll('.tipo-btn').forEach(b=>b.classList.remove('sel'));
+        document.getElementById(tipo==='persona'?'tipoPer':'tipoEmp').classList.add('sel');
+        document.getElementById('camposPersona').classList.toggle('visible', tipo==='persona');
+        document.getElementById('camposEmpresa').classList.toggle('visible', tipo==='empresa');
+        document.getElementById('btnRegistrar').disabled = false;
+    };
+
+    window.cnt = (input, id, max) => document.getElementById(id).innerText = `${input.value.length}/${max}`;
+
+    window.fmtDUI = (input) => {
+        let v = input.value.replace(/[^0-9]/g,'');
+        if(v.length>8) v=v.slice(0,8)+'-'+v.slice(8,9);
+        input.value=v.slice(0,10);
+    };
+
+    window.fmtTel = (input) => {
+        let v = input.value.replace(/[^0-9]/g,'');
+        if(v.length>4) v=v.slice(0,4)+'-'+v.slice(4,8);
+        input.value=v.slice(0,9);
+    };
+
+    window.togglePass = (id, btn) => {
+        const input = document.getElementById(id);
+        const shown = input.type==='text';
+        input.type = shown?'password':'text';
+        btn.innerHTML = shown?'<i class="fas fa-eye"></i>':'<i class="fas fa-eye-slash"></i>';
+    };
+
+    window.registrar = async () => {
+        const tipo = document.getElementById('tipoSel').value;
+        const email = document.getElementById('r_email').value.trim();
+        const pass = document.getElementById('r_pass').value;
+        const pass2 = document.getElementById('r_pass2').value;
+
+        if(!tipo) return Swal.fire({icon:'warning',title:'Elige tu tipo',text:'Selecciona si eres persona natural o empresa.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+        if(!email) return Swal.fire({icon:'warning',title:'Falta el correo',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+        if(pass.length<6) return Swal.fire({icon:'warning',title:'Contraseña muy corta',text:'Mínimo 6 caracteres.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+        if(pass!==pass2) return Swal.fire({icon:'error',title:'Las contraseñas no coinciden',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+
+        let nombreDisplay='', datosExtra={};
+
+        if(tipo==='persona'){
+            const nombre=document.getElementById('r_nombre').value.trim();
+            const dui=document.getElementById('r_dui').value.trim();
+            if(!nombre||nombre.length<3) return Swal.fire({icon:'warning',title:'Nombre inválido',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            if(!/^\d{8}-\d$/.test(dui)) return Swal.fire({icon:'warning',title:'DUI inválido',text:'Formato: 00000000-0',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            nombreDisplay=nombre;
+            datosExtra={nombre,dui,telefono:document.getElementById('r_tel_p').value.trim()};
+        } else {
+            const empresa=document.getElementById('r_empresa').value.trim();
+            const nit=document.getElementById('r_nit').value.trim();
+            const rep=document.getElementById('r_rep').value.trim();
+            if(!empresa) return Swal.fire({icon:'warning',title:'Falta nombre de empresa',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            if(!nit) return Swal.fire({icon:'warning',title:'Falta el NIT',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            if(!rep) return Swal.fire({icon:'warning',title:'Falta el representante',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            nombreDisplay=empresa;
+            datosExtra={empresa,nit,representante:rep,telefono:document.getElementById('r_tel_e').value.trim()};
+        }
+
+        Swal.fire({title:'Creando tu perfil...',allowOutsideClick:false,didOpen:()=>Swal.showLoading(),background:'#1f2937',color:'#fff'});
+
+        try {
+            const cred = await createUserWithEmailAndPassword(auth, email, pass);
+            await updateProfile(cred.user, {displayName: nombreDisplay});
+            await setDoc(doc(db,'donantes',cred.user.uid),{
+                uid: cred.user.uid,
+                email,
+                tipo,
+                displayName: nombreDisplay,
+                ...datosExtra,
+                fechaRegistro: new Date().toISOString(),
+                totalDonaciones: 0
+            });
+            Swal.fire({
+                icon:'success',
+                title:'¡Perfil creado!',
+                text:'Ya puedes iniciar sesión y gestionar tus donaciones.',
+                background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'
+            }).then(()=>window.location.href='donante_login.html');
+        } catch(e){
+            let msg='No se pudo crear el perfil.';
+            if(e.code==='auth/email-already-in-use') msg='Este correo ya está registrado.';
+            if(e.code==='auth/invalid-email') msg='Correo inválido.';
+            Swal.fire({icon:'error',title:'Error',text:msg,background:'#1f2937',color:'#fff'});
+        }
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión | DonAlimento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root{--yellow:#f5a623;--dark:#0a0a0a;--dark2:#111827;--dark3:#1f2937;--border:rgba(255,255,255,0.1);--muted:#9ca3af;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:var(--dark);color:white;min-height:100vh;display:flex;flex-direction:column;}
+        .navbar{display:flex;justify-content:space-between;align-items:center;padding:16px 40px;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+        .nav-logo{font-family:'Dancing Script',cursive;font-size:24px;color:white;}
+        .nav-logo span{color:var(--yellow);}
+        .page{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;
+            background:linear-gradient(to bottom,rgba(0,0,0,0.8),rgba(0,0,0,0.95)),
+            url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1400&q=80') center/cover no-repeat;}
+        .card{background:var(--dark2);border:1px solid var(--border);border-radius:20px;padding:40px;width:100%;max-width:420px;}
+        .card-title{font-family:'Dancing Script',cursive;font-size:34px;margin-bottom:6px;}
+        .card-title span{color:var(--yellow);}
+        .card-sub{color:var(--muted);font-size:13.5px;margin-bottom:28px;}
+        .f-group{margin-bottom:14px;}
+        .f-label{font-size:12px;font-weight:600;color:#d1d5db;margin-bottom:5px;display:block;}
+        .f-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:white;border-radius:8px;padding:10px 14px;font-family:'Inter',sans-serif;font-size:13.5px;transition:border 0.2s;}
+        .f-input:focus{outline:none;border-color:var(--yellow);}
+        .f-input::placeholder{color:#6b7280;}
+        .pass-wrap{position:relative;}
+        .pass-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;}
+        .btn-submit{width:100%;background:var(--yellow);color:#111;border:none;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:background 0.2s;margin-top:6px;}
+        .btn-submit:hover{background:#d4891a;}
+        .links-row{display:flex;justify-content:space-between;margin-top:18px;font-size:12.5px;}
+        .links-row a{color:var(--yellow);text-decoration:none;font-weight:600;}
+        .links-row a:hover{text-decoration:underline;}
+        .divider{text-align:center;color:var(--muted);font-size:12px;margin:16px 0;position:relative;}
+        .divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border);}
+        .divider::before{left:0;} .divider::after{right:0;}
+        @media(max-width:440px){.card{padding:28px 20px;}.navbar{padding:14px 20px;}}
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-logo">Don<span>Alimento</span></div>
+    <a href="index.html" style="color:var(--muted);text-decoration:none;font-size:13px;">← Volver al inicio</a>
+</nav>
+<div class="page">
+    <div class="card">
+        <div class="card-title">Bienvenido <span>de vuelta</span></div>
+        <p class="card-sub">Inicia sesión para gestionar tus donaciones.</p>
+
+        <div class="f-group">
+            <label class="f-label">Correo electrónico</label>
+            <input type="email" id="l_email" class="f-input" placeholder="tu@correo.com">
+        </div>
+        <div class="f-group">
+            <label class="f-label">Contraseña</label>
+            <div class="pass-wrap">
+                <input type="password" id="l_pass" class="f-input" placeholder="Tu contraseña">
+                <button class="pass-toggle" onclick="togglePass()" type="button"><i class="fas fa-eye"></i></button>
+            </div>
+        </div>
+
+        <button class="btn-submit" onclick="login()">
+            <i class="fas fa-sign-in-alt" style="margin-right:7px;"></i>Iniciar Sesión
+        </button>
+
+        <div class="links-row">
+            <a href="donante_registro.html">Crear perfil nuevo</a>
+            <a href="#" onclick="recuperar()">Olvidé mi contraseña</a>
+        </div>
+
+        <div class="divider">o</div>
+        <a href="index.html" style="display:block;text-align:center;color:var(--muted);font-size:13px;text-decoration:none;">
+            Continuar sin cuenta → Ver inicio
+        </a>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail }
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    const auth = getAuth(initializeApp({
+        apiKey:"AIzaSyBSzVPjTm4Pku0QNkKmYEK_gDSv-28XQP8",
+        authDomain:"donalimento-23129.firebaseapp.com",
+        projectId:"donalimento-23129",
+        storageBucket:"donalimento-23129.firebasestorage.app",
+        messagingSenderId:"928691999801",
+        appId:"1:928691999801:web:0ed2c217164f0a48b269e8"
+    }));
+
+    window.togglePass = () => {
+        const input = document.getElementById('l_pass');
+        const btn = document.querySelector('.pass-toggle');
+        const shown = input.type==='text';
+        input.type = shown?'password':'text';
+        btn.innerHTML = shown?'<i class="fas fa-eye"></i>':'<i class="fas fa-eye-slash"></i>';
+    };
+
+    window.login = async () => {
+        const email = document.getElementById('l_email').value.trim();
+        const pass = document.getElementById('l_pass').value;
+        if(!email||!pass) return Swal.fire({icon:'warning',title:'Completa los campos',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+
+        Swal.fire({title:'Verificando...',allowOutsideClick:false,didOpen:()=>Swal.showLoading(),background:'#1f2937',color:'#fff'});
+
+        try {
+            await signInWithEmailAndPassword(auth, email, pass);
+            window.location.href = 'donante_perfil.html';
+        } catch(e){
+            let msg='Correo o contraseña incorrectos.';
+            if(e.code==='auth/user-not-found') msg='No existe una cuenta con ese correo.';
+            if(e.code==='auth/wrong-password') msg='Contraseña incorrecta.';
+            if(e.code==='auth/too-many-requests') msg='Demasiados intentos. Intenta más tarde.';
+            Swal.fire({icon:'error',title:'Error al ingresar',text:msg,background:'#1f2937',color:'#fff'});
+        }
+    };
+
+    window.recuperar = async () => {
+        const {value:email} = await Swal.fire({
+            title:'Recuperar contraseña',
+            input:'email',
+            inputLabel:'Ingresa tu correo',
+            inputPlaceholder:'tu@correo.com',
+            background:'#1f2937',color:'#fff',
+            confirmButtonColor:'#f5a623',
+            showCancelButton:true,cancelButtonText:'Cancelar'
+        });
+        if(email){
+            try {
+                await sendPasswordResetEmail(auth, email);
+                Swal.fire({icon:'success',title:'Correo enviado',text:'Revisa tu bandeja de entrada.',background:'#1f2937',color:'#fff',confirmButtonColor:'#f5a623'});
+            } catch(e){
+                Swal.fire({icon:'error',title:'Error',text:'No se encontró esa cuenta.',background:'#1f2937',color:'#fff'});
+            }
+        }
+    };
+
+    // Enter key
+    document.addEventListener('keydown', e => { if(e.key==='Enter') login(); });
+</script>
+</body>
+</html>
